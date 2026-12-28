@@ -11,6 +11,7 @@ use crate::pages::default_apps::DefaultApps;
 use crate::pages::displays::Displays;
 use crate::pages::input::{Device, Input};
 use crate::pages::keyboard::Keyboard;
+use crate::pages::legacy_apps::LegacyApps;
 use crate::pages::network::{Network, Open, View};
 use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
@@ -86,6 +87,7 @@ pages! {
     Applications("applications", 0, fl!("applications")),
     DefaultApps("default-apps", 1, fl!("default-apps")),
     StartupApps("startup-apps", 1, fl!("startup-apps")),
+    LegacyApps("legacy-applications", 1, fl!("legacy-applications")),
     Time("time", 0, fl!("time")),
     DateTime("date-time", 1, fl!("time-date")),
     Region("region-language", 1, fl!("time-region")),
@@ -102,7 +104,6 @@ pub fn named(name: &str) -> Option<PageId> {
         "accessibility-osk" => "accessibility",
         "dock-applet" => "dock",
         "panel-applet" => "panel",
-        "legacy-applications" => "applications",
         other => other,
     };
     PAGES.iter().copied().find(|page| page.command() == name)
@@ -180,6 +181,7 @@ pub fn build(
         PageId::Updates => cx.new(|cx| Updates::new(runtime, cx)).into(),
         PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
         PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
+        PageId::LegacyApps => cx.new(|cx| LegacyApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
         PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),

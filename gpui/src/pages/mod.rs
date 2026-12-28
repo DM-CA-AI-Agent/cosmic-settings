@@ -9,6 +9,7 @@ pub mod default_apps;
 pub mod displays;
 pub mod input;
 pub mod keyboard;
+pub mod legacy_apps;
 pub mod network;
 pub mod panel;
 pub mod power;
