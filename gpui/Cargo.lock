@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "a11y-zbus"
+version = "1.0.0"
+source = "git+https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf034220f0142bc907a7d7513b49aba0e1"
+dependencies = [
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "accesskit"
 version = "0.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1244,6 +1252,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-osk-config"
+version = "1.12.0"
+source = "git+https://github.com/pop-os/cosmic-osk#588a52bd73c99c60714d3645ede583decbe78a20"
+dependencies = [
+ "cosmic-config",
+ "serde",
+]
+
+[[package]]
 name = "cosmic-panel-config"
 version = "1.12.0"
 source = "git+https://github.com/pop-os/cosmic-panel#52b13c3c7d4c255ff662450a7f8edaadb50dcfc3"
@@ -1255,6 +1272,20 @@ dependencies = [
  "tracing",
  "wayland-protocols-wlr",
  "xdg-shell-wrapper-config",
+]
+
+[[package]]
+name = "cosmic-protocols"
+version = "0.2.0"
+source = "git+https://github.com/pop-os/cosmic-protocols#7410f60f26c711ee4b69e42453cb913fbfeb1922"
+dependencies = [
+ "bitflags",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-wlr",
+ "wayland-scanner",
+ "wayland-server",
 ]
 
 [[package]]
@@ -1271,6 +1302,7 @@ dependencies = [
 name = "cosmic-settings"
 version = "1.12.0"
 dependencies = [
+ "a11y-zbus",
  "cosmic-bg-config",
  "cosmic-bluez-zbus",
  "cosmic-comp-config",
@@ -1278,10 +1310,13 @@ dependencies = [
  "cosmic-gpui",
  "cosmic-idle-config",
  "cosmic-mime-apps",
+ "cosmic-osk-config",
  "cosmic-panel-config",
+ "cosmic-protocols",
  "cosmic-randr-shell",
  "cosmic-settings-bluetooth-subscription",
  "cosmic-settings-config",
+ "cosmic-settings-daemon-config",
  "cosmic-settings-sound",
  "cosmic-settings-wallpaper",
  "cosmic-theme",
@@ -1300,11 +1335,14 @@ dependencies = [
  "log",
  "mime 0.3.18",
  "nmrs",
+ "num-derive 0.5.1",
+ "num-traits",
  "qrcode",
  "rust-embed",
  "secret-service",
  "secure-string",
  "serde",
+ "smithay-client-toolkit",
  "sysinfo",
  "timedate1-zbus",
  "tokio",
@@ -1363,6 +1401,15 @@ dependencies = [
  "serde_with",
  "tracing",
  "xkbcommon 0.9.0",
+]
+
+[[package]]
+name = "cosmic-settings-daemon-config"
+version = "1.12.0"
+source = "git+https://github.com/pop-os/cosmic-settings-daemon#19b26d76abf26bb7c27dfc9ebb466498e93bc9ea"
+dependencies = [
+ "cosmic-config",
+ "serde",
 ]
 
 [[package]]
@@ -4506,6 +4553,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-derive"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e4e98dc3b890f6c23a0f9d3d491a2823d0dea0fa656302a13dd225fa924112a8"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "num-integer"
 version = "0.1.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5521,7 +5579,7 @@ dependencies = [
  "maybe-rayon",
  "new_debug_unreachable",
  "noop_proc_macro",
- "num-derive",
+ "num-derive 0.4.2",
  "num-traits",
  "paste",
  "profiling",
@@ -6515,7 +6573,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",

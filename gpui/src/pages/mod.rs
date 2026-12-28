@@ -1,6 +1,7 @@
 //! One module per settings page or family of pages.
 
 pub mod about;
+pub mod accessibility;
 pub mod appearance;
 pub mod bluetooth;
 pub mod date_time;
@@ -20,6 +21,11 @@ pub mod workspaces;
 
 use cosmic_config::ConfigGet;
 use serde::de::DeserializeOwned;
+
+use crate::page::PageId;
+
+/// Sent by a page that links to another one.
+pub struct Open(pub PageId);
 
 /// Version 1 of a component's settings, or `None` with the reason logged.
 pub fn config(name: &str) -> Option<cosmic_config::Config> {

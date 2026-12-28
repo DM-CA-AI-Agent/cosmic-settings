@@ -30,7 +30,7 @@ fn builder_config(dark: bool) -> Result<cosmic_config::Config, cosmic_config::Er
 }
 
 /// What the user has chosen for a mode, over that mode's own defaults.
-fn load_builder(dark: bool) -> ThemeBuilder {
+pub(crate) fn load_builder(dark: bool) -> ThemeBuilder {
     let defaults = || {
         if dark {
             ThemeBuilder::dark()
@@ -58,7 +58,7 @@ fn load_builder(dark: bool) -> ThemeBuilder {
 }
 
 /// Stores a mode's choices and the theme they make.
-fn save(dark: bool, builder: ThemeBuilder) -> Result<(), String> {
+pub(crate) fn save(dark: bool, builder: ThemeBuilder) -> Result<(), String> {
     let chosen = builder_config(dark).map_err(|e| e.to_string())?;
     builder.write_entry(&chosen).map_err(|e| e.to_string())?;
     let built = if dark {

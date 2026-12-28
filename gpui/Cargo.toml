@@ -10,16 +10,20 @@ publish = false
 description = "COSMIC Settings on GPUI"
 
 [dependencies]
+a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 cosmic-bg-config = { git = "https://github.com/pop-os/cosmic-bg" }
 cosmic-config = { git = "https://github.com/pop-os/libcosmic", package = "cosmic-config", features = ["macro"] }
 cosmic-comp-config = { git = "https://github.com/pop-os/cosmic-comp" }
 cosmic-idle-config = { git = "https://github.com/pop-os/cosmic-idle" }
 cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel" }
+cosmic-osk-config = { git = "https://github.com/pop-os/cosmic-osk" }
+cosmic-protocols = { git = "https://github.com/pop-os/cosmic-protocols" }
 cosmic-randr-shell = { git = "https://github.com/pop-os/cosmic-randr" }
 cosmic-bluez-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 cosmic-settings-bluetooth-subscription = { path = "../subscriptions/bluetooth" }
 cosmic-settings-sound = { path = "../pages/sound" }
 cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+cosmic-settings-daemon-config = { git = "https://github.com/pop-os/cosmic-settings-daemon" }
 cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daemon" }
 hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 timedate1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
@@ -42,11 +46,15 @@ log = "0.4"
 mime = "0.3.18"
 mime-apps = { package = "cosmic-mime-apps", git = "https://github.com/pop-os/cosmic-mime-apps", features = ["tokio"] }
 nmrs = "3.5.13"
+num-derive = "0.5.1"
+num-traits = "0.2.19"
+# "3.5.13"
 qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"
 rust-embed = "8"
 secret-service = { version = "6.0.0", features = ["crypto-rust", "rt-tokio"] }
 secure-string = "0.3.0"
+sctk = { package = "smithay-client-toolkit", version = "0.20" }
 serde = "1"
 sysinfo = "0.38"
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }

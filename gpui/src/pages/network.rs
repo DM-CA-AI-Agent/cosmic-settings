@@ -11,6 +11,7 @@ mod view;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+pub use super::Open;
 use cosmic_gpui::{TextInput, TextInputEvent};
 use futures::StreamExt;
 use futures::channel::mpsc;
@@ -21,7 +22,6 @@ use gpui::{
 use secure_string::SecureString;
 use tokio::sync::Notify;
 
-use crate::page::PageId;
 use backend::available_wifi::NetworkType;
 use backend::nm_secret_agent::{self, SecretSender};
 use backend::{NetworkManagerState, Request};
@@ -46,9 +46,6 @@ impl View {
         }
     }
 }
-
-/// Asks the window to show another page.
-pub struct Open(pub PageId);
 
 /// What a typed password is for.
 #[derive(Clone)]

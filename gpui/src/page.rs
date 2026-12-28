@@ -3,6 +3,7 @@
 use gpui::{AnyView, AppContext, Context};
 
 use crate::pages::about::About;
+use crate::pages::accessibility::{self, Accessibility};
 use crate::pages::appearance::Appearance;
 use crate::pages::bluetooth::Bluetooth;
 use crate::pages::date_time::DateTime;
@@ -158,6 +159,16 @@ pub fn build(
         PageId::Wireless => cx.new(|cx| Network::new(View::Wifi, runtime, cx)).into(),
         PageId::Wired => cx.new(|cx| Network::new(View::Wired, runtime, cx)).into(),
         PageId::Vpn => cx.new(|cx| Network::new(View::Vpn, runtime, cx)).into(),
+        PageId::Accessibility => {
+            let overview =
+                cx.new(|cx| Accessibility::new(accessibility::View::Overview, runtime, cx));
+            cx.subscribe(&overview, |shell, _, Open(page), cx| shell.open(*page, cx))
+                .detach();
+            overview.into()
+        }
+        PageId::Magnifier => cx
+            .new(|cx| Accessibility::new(accessibility::View::Magnifier, runtime, cx))
+            .into(),
         PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
         PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
