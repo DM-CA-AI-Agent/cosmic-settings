@@ -12,6 +12,7 @@ use crate::ui::{self, Dropdown};
 #[allow(dead_code, unused_imports)]
 #[path = "../../../cosmic-settings/src/pages/power/backend/mod.rs"]
 mod backend;
+mod leds;
 
 use backend::{
     Battery, ConnectedDevice, GetCurrentPowerProfile, PowerBackendEnum, PowerProfile,
@@ -52,6 +53,7 @@ pub struct Power {
     backend: Option<PowerBackendEnum>,
     profile: Option<PowerProfile>,
     loaded: bool,
+    leds: Vec<leds::Led>,
     _refresh: Task<()>,
 }
 
@@ -66,6 +68,14 @@ impl Power {
         // slowly enough to poll while the page is open.
         let refresh = cx.spawn(async move |this, cx| {
             let backend = runtime.spawn(backend::get_backend()).await.ok().flatten();
+            let lights = runtime.spawn(leds::load()).await.unwrap_or_default();
+            let shown = this.update(cx, |this, cx| {
+                this.leds = lights;
+                cx.notify();
+            });
+            if shown.is_err() {
+                return;
+            }
             loop {
                 let asked = backend.clone();
                 let state = runtime.spawn(async move {
@@ -104,6 +114,7 @@ impl Power {
             backend: None,
             profile: None,
             loaded: false,
+            leds: Vec::new(),
             _refresh: refresh,
         }
     }
@@ -251,7 +262,15 @@ impl Render for Power {
                 cx,
             ));
         }
-        page.child(ui::section(Some(fl!("power-saving")), saving, cx))
+        page = page.child(ui::section(Some(fl!("power-saving")), saving, cx));
+        if !self.leds.is_empty() {
+            page = page.child(ui::section(
+                Some(fl!("power-button-led")),
+                self.led_rows(cx),
+                cx,
+            ));
+        }
+        page
     }
 }
 
