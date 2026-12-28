@@ -19,6 +19,7 @@ use crate::pages::region::Region;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::sound::Sound;
 use crate::pages::startup_apps::StartupApps;
+use crate::pages::tablet::Tablet;
 #[cfg(feature = "pop-os")]
 use crate::pages::updates::Updates;
 use crate::pages::users::Users;
@@ -84,6 +85,7 @@ pages! {
     Shortcuts("keyboard-shortcuts", 1, fl!("keyboard-shortcuts")),
     Mouse("mouse", 1, fl!("mouse")),
     Touchpad("touchpad", 1, fl!("touchpad")),
+    Tablet("drawing-tablet", 1, fl!("drawing-tablet")),
     Applications("applications", 0, fl!("applications")),
     DefaultApps("default-apps", 1, fl!("default-apps")),
     StartupApps("startup-apps", 1, fl!("startup-apps")),
@@ -199,6 +201,7 @@ pub fn build(
         PageId::Displays => cx.new(|cx| Displays::new(runtime, cx)).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
+        PageId::Tablet => cx.new(|cx| Tablet::new(runtime, cx)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),
         PageId::Windows => cx.new(Windows::new).into(),
         PageId::Workspaces => cx.new(|_| Workspaces::new()).into(),

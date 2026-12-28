@@ -17,6 +17,7 @@ pub mod region;
 pub mod shortcuts;
 pub mod sound;
 pub mod startup_apps;
+pub mod tablet;
 #[cfg(feature = "pop-os")]
 pub mod updates;
 pub mod users;

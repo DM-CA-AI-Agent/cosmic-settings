@@ -1405,6 +1405,7 @@ dependencies = [
  "timedate1-zbus",
  "tokio",
  "tracing",
+ "udev",
  "upower-zbus",
  "xkb-data",
  "zbus 6.6.0",

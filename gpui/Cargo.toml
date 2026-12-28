@@ -33,6 +33,7 @@ cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daem
 hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 timedate1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 upower-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+udev = "0.9"
 # Upstream crates with no UI toolkit in them, built as they are.
 cosmic-settings-wallpaper = { path = "../pages/wallpapers" }
 cosmic-theme-bundle-config = { path = "../theme-bundle-config" }
