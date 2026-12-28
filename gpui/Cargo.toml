@@ -63,6 +63,7 @@ pwhash = "1"
 pop-system-updater-zbus = { git = "https://github.com/pop-os/system-updater", optional = true }
 qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"
+ron = "0.12"
 rust-embed = "8"
 rustix = { version = "1", features = ["process"] }
 secret-service = { version = "6.0.0", features = ["crypto-rust", "rt-tokio"] }

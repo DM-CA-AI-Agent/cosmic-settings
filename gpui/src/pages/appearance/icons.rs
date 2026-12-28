@@ -155,7 +155,7 @@ impl Appearance {
         let on = rgba(layer.on);
         let accent = rgba(theme.accent_color());
         let mut grid = div().flex().flex_wrap().gap(px(12.0));
-        for (index, icons) in self.themes.icons.iter().enumerate() {
+        for (index, icons) in self.icon_themes.icons.iter().enumerate() {
             let selected = icons.id == self.builder.icon_theme;
             let id = icons.id.clone();
             let previews = icons.previews.iter().map(|path| {
@@ -212,7 +212,7 @@ impl Appearance {
         let chosen = self.builder.cursor_theme.as_deref();
         std::iter::once((None, fl!("default")))
             .chain(
-                self.themes
+                self.icon_themes
                     .cursors
                     .iter()
                     .map(|(id, name)| (Some(id.clone()), name.clone())),

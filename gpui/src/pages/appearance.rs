@@ -1,5 +1,5 @@
 //! Light or dark, accent color, corner style, density, window frames, frosted
-//! glass, fonts and icons.
+//! glass, fonts, icons, custom colors and saved themes.
 
 use cosmic_config::{ConfigSet, CosmicConfigEntry};
 use cosmic_gpui::{Button, ButtonKind, CosmicTheme, TextInput, TextInputEvent, rgba};
@@ -12,9 +12,11 @@ use gpui::{AnyElement, AppContext, Context, Entity, IntoElement, Render, Window,
 
 use crate::ui;
 
+mod colors;
 mod fonts;
 mod frosted;
 mod icons;
+mod themes;
 
 const DENSITIES: [Density; 3] = [Density::Compact, Density::Standard, Density::Spacious];
 const ROUNDNESS: [Roundness; 3] = [
@@ -128,7 +130,9 @@ pub struct Appearance {
     fonts: fonts::Families,
     font_list: Option<fonts::Which>,
     font_search: Entity<TextInput>,
-    themes: icons::Themes,
+    icon_themes: icons::Themes,
+    color_inputs: Vec<Entity<TextInput>>,
+    themes: themes::Themes,
 }
 
 impl Appearance {
@@ -165,18 +169,22 @@ impl Appearance {
         cx.spawn(async move |this, cx| {
             let themes = cx.background_spawn(async { icons::load() }).await;
             this.update(cx, |this, cx| {
-                this.themes = themes;
+                this.icon_themes = themes;
                 cx.notify();
             })
             .ok();
         })
         .detach();
-        Self {
+        let color_inputs = colors::inputs(cx);
+        let saved = themes::Themes::new(cx);
+        let mut page = Self {
+            color_inputs,
+            themes: saved,
             custom_glass: false,
             fonts: fonts::Families::default(),
             font_list: None,
             font_search,
-            themes: icons::Themes::default(),
+            icon_themes: icons::Themes::default(),
             builder: load_builder(mode.is_dark),
             mode_config,
             mode,
@@ -184,7 +192,17 @@ impl Appearance {
             density,
             hex,
             failed: false,
-        }
+        };
+        page.load_themes(cx);
+        page
+    }
+
+    /// Takes up the theme on screen again after something else replaced it.
+    fn reread(&mut self, cx: &mut Context<Self>) {
+        self.builder = load_builder(self.mode.is_dark);
+        self.density = super::read(self.toolkit.as_ref(), "interface_density", self.density);
+        self.list_themes();
+        cx.notify();
     }
 
     /// Changes the theme of the mode in use, or of both modes.
@@ -215,6 +233,7 @@ impl Appearance {
         }
         self.mode.is_dark = dark;
         self.builder = load_builder(dark);
+        self.list_themes();
         // Stores the built theme too, in case this mode never had one.
         self.change(false, |_| {}, cx);
     }
@@ -424,7 +443,13 @@ impl Render for Appearance {
                 page.child(cosmic_gpui::body("The theme couldn't be saved."))
             })
             .child(ui::section(Some(fl!("mode")), mode, cx))
+            .child(ui::section(
+                Some(fl!("theme-bundles")),
+                self.theme_rows(cx),
+                cx,
+            ))
             .child(ui::section(Some(fl!("colors")), colors, cx))
+            .child(ui::section(Some(fl!("custom")), self.color_rows(cx), cx))
             .child(ui::section(Some(fl!("style")), style, cx))
             .child(ui::section(Some(fl!("interface-density")), density, cx))
             .child(ui::section(
