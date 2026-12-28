@@ -9,6 +9,10 @@ license = "GPL-3.0-only"
 publish = false
 description = "COSMIC Settings on GPUI"
 
+[features]
+# Pop!_OS has a system updater of its own; upstream shows its page only there.
+pop-os = ["dep:pop-system-updater-zbus"]
+
 [dependencies]
 accounts-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
@@ -55,6 +59,7 @@ num-derive = "0.5.1"
 num-traits = "0.2.19"
 # "3.5.13"
 pwhash = "1"
+pop-system-updater-zbus = { git = "https://github.com/pop-os/system-updater", optional = true }
 qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"
 rust-embed = "8"

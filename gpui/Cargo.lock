@@ -1389,6 +1389,7 @@ dependencies = [
  "nmrs",
  "num-derive 0.5.1",
  "num-traits",
+ "pop-system-updater-zbus",
  "pwhash",
  "qrcode",
  "rust-embed",
@@ -5767,6 +5768,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6"
 dependencies = [
  "arrayvec",
+]
+
+[[package]]
+name = "pop-system-updater-zbus"
+version = "0.1.0"
+source = "git+https://github.com/pop-os/system-updater#35f3f96b80954f170998811f45772de8bdcfe33e"
+dependencies = [
+ "ron",
+ "serde",
+ "serde_repr",
+ "tokio",
+ "tracing",
+ "zbus 6.6.0",
 ]
 
 [[package]]

@@ -18,6 +18,8 @@ use crate::pages::region::Region;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::sound::Sound;
 use crate::pages::startup_apps::StartupApps;
+#[cfg(feature = "pop-os")]
+use crate::pages::updates::Updates;
 use crate::pages::users::Users;
 use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
@@ -25,33 +27,33 @@ use crate::pages::workspaces::Workspaces;
 use crate::shell::Shell;
 
 macro_rules! pages {
-    ($($variant:ident($command:literal, $depth:literal, $title:expr),)*) => {
+    ($($(#[$only:meta])? $variant:ident($command:literal, $depth:literal, $title:expr),)*) => {
         #[derive(Clone, Copy, Debug, Eq, PartialEq)]
         pub enum PageId {
-            $($variant,)*
+            $($(#[$only])? $variant,)*
         }
 
         /// Every page, in the order the sidebar lists them.
-        pub const PAGES: &[PageId] = &[$(PageId::$variant,)*];
+        pub const PAGES: &[PageId] = &[$($(#[$only])? PageId::$variant,)*];
 
         impl PageId {
             /// The name `cosmic-settings <name>` opens the page by.
             pub fn command(self) -> &'static str {
                 match self {
-                    $(Self::$variant => $command,)*
+                    $($(#[$only])? Self::$variant => $command,)*
                 }
             }
 
             /// How deeply the page is nested.
             pub fn depth(self) -> u8 {
                 match self {
-                    $(Self::$variant => $depth,)*
+                    $($(#[$only])? Self::$variant => $depth,)*
                 }
             }
 
             pub fn title(self) -> String {
                 match self {
-                    $(Self::$variant => $title,)*
+                    $($(#[$only])? Self::$variant => $title,)*
                 }
             }
         }
@@ -90,7 +92,8 @@ pages! {
     System("system", 0, fl!("system")),
     Users("users", 1, fl!("users")),
     About("about", 1, fl!("about")),
-    Updates("os-updates", 1, fl!("firmware")),
+    #[cfg(feature = "pop-os")]
+    Updates("os-updates", 1, fl!("system-and-app-updates")),
 }
 
 /// The page `name` opens. Names upstream spells more than one way all work.
@@ -173,6 +176,8 @@ pub fn build(
             .into(),
         PageId::Region => cx.new(|cx| Region::new(runtime, cx)).into(),
         PageId::Users => cx.new(|cx| Users::new(runtime, cx)).into(),
+        #[cfg(feature = "pop-os")]
+        PageId::Updates => cx.new(|cx| Updates::new(runtime, cx)).into(),
         PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
         PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
