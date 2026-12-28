@@ -1,6 +1,7 @@
 //! One module per settings page or family of pages.
 
 pub mod about;
+pub mod appearance;
 pub mod date_time;
 pub mod input;
 pub mod power;

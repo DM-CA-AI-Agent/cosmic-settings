@@ -3,6 +3,7 @@
 use gpui::{AnyView, AppContext, Context};
 
 use crate::pages::about::About;
+use crate::pages::appearance::Appearance;
 use crate::pages::date_time::DateTime;
 use crate::pages::input::{Device, Input};
 use crate::pages::power::Power;
@@ -141,6 +142,7 @@ pub fn build(
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
         PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),
+        PageId::Appearance => cx.new(Appearance::new).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),
