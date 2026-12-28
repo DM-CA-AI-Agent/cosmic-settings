@@ -123,6 +123,8 @@ pub struct Appearance {
     builder: ThemeBuilder,
     toolkit: Option<cosmic_config::Config>,
     density: Density,
+    /// Whether GTK apps are given the theme too; the settings daemon does that.
+    export_to_gnome: bool,
     hex: Entity<TextInput>,
     failed: bool,
     /// The blur and glass sliders are shown even for a named look's values.
@@ -144,6 +146,7 @@ impl Appearance {
             .unwrap_or_default();
         let toolkit = super::config("com.system76.CosmicTk");
         let density = super::read(toolkit.as_ref(), "interface_density", Density::Standard);
+        let export_to_gnome = super::read(toolkit.as_ref(), "apply_theme_global", false);
         let hex = cx.new(|cx| TextInput::new("#rrggbb", cx).keep_text_on_escape());
         cx.subscribe(&hex, |this, hex, event, cx| {
             if matches!(event, TextInputEvent::Submitted)
@@ -190,6 +193,7 @@ impl Appearance {
             mode,
             toolkit,
             density,
+            export_to_gnome,
             hex,
             failed: false,
         };
@@ -341,6 +345,18 @@ impl Render for Appearance {
                 cx.listener(|this, on: &bool, _, cx| {
                     this.mode.auto_switch = *on;
                     super::write(this.mode_config.as_ref(), "auto_switch", *on);
+                    cx.notify();
+                }),
+                cx,
+            ),
+            ui::toggle(
+                "apply-theme-global",
+                fl!("enable-export"),
+                Some(fl!("enable-export", "desc")),
+                self.export_to_gnome,
+                cx.listener(|this, on: &bool, _, cx| {
+                    this.export_to_gnome = *on;
+                    super::write(this.toolkit.as_ref(), "apply_theme_global", *on);
                     cx.notify();
                 }),
                 cx,
