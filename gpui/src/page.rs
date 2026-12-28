@@ -11,6 +11,7 @@ use crate::pages::keyboard::Keyboard;
 use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
 use crate::pages::shortcuts::Shortcuts;
+use crate::pages::sound::Sound;
 use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
 use crate::pages::workspaces::Workspaces;
@@ -156,6 +157,7 @@ pub fn build(
         PageId::Dock => cx
             .new(|cx| Panel::new(Which::Dock, runtime.clone(), cx))
             .into(),
+        PageId::Sound => cx.new(|cx| Sound::new(runtime, cx)).into(),
         PageId::Displays => cx.new(|cx| Displays::new(runtime, cx)).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),

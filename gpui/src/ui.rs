@@ -146,7 +146,7 @@ pub struct Dropdown {
 
 impl Dropdown {
     pub fn new(
-        id: &'static str,
+        id: impl Into<SharedString>,
         labels: Vec<String>,
         selected: Option<usize>,
         on_select: impl Fn(&usize, &mut Window, &mut App) + 'static,

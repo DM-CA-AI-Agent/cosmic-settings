@@ -16,6 +16,7 @@ cosmic-comp-config = { git = "https://github.com/pop-os/cosmic-comp" }
 cosmic-idle-config = { git = "https://github.com/pop-os/cosmic-idle" }
 cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel" }
 cosmic-randr-shell = { git = "https://github.com/pop-os/cosmic-randr" }
+cosmic-settings-sound = { path = "../pages/sound" }
 cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
 cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daemon" }
 hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }

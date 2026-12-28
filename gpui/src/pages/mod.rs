@@ -9,6 +9,7 @@ pub mod keyboard;
 pub mod panel;
 pub mod power;
 pub mod shortcuts;
+pub mod sound;
 pub mod wallpaper;
 pub mod windows;
 pub mod workspaces;
