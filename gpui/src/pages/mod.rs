@@ -2,6 +2,7 @@
 
 pub mod about;
 pub mod appearance;
+pub mod bluetooth;
 pub mod date_time;
 pub mod displays;
 pub mod input;

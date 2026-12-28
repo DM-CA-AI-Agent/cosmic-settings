@@ -4,6 +4,7 @@ use gpui::{AnyView, AppContext, Context};
 
 use crate::pages::about::About;
 use crate::pages::appearance::Appearance;
+use crate::pages::bluetooth::Bluetooth;
 use crate::pages::date_time::DateTime;
 use crate::pages::displays::Displays;
 use crate::pages::input::{Device, Input};
@@ -158,6 +159,7 @@ pub fn build(
             .new(|cx| Panel::new(Which::Dock, runtime.clone(), cx))
             .into(),
         PageId::Sound => cx.new(|cx| Sound::new(runtime, cx)).into(),
+        PageId::Bluetooth => cx.new(|cx| Bluetooth::new(runtime, cx)).into(),
         PageId::Displays => cx.new(|cx| Displays::new(runtime, cx)).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),

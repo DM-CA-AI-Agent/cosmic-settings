@@ -260,6 +260,9 @@ bluetooth-paired = Previously connected devices
 bluetooth-confirm-pin = Confirm Bluetooth PIN
     .description = Please confirm that the following PIN matches the one displayed on { $device }
 
+bluetooth-authorize = Allow pairing?
+    .description = { $device } is asking to pair with this computer. Allow it only if you started this.
+
 bluetooth-display-passkey = Bluetooth Pairing
     .description = Please type the following passkey on { $device }, then press Enter
 
