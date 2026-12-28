@@ -14,6 +14,7 @@ use crate::pages::keyboard::Keyboard;
 use crate::pages::network::{Network, Open, View};
 use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
+use crate::pages::region::Region;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::sound::Sound;
 use crate::pages::startup_apps::StartupApps;
@@ -169,6 +170,7 @@ pub fn build(
         PageId::Magnifier => cx
             .new(|cx| Accessibility::new(accessibility::View::Magnifier, runtime, cx))
             .into(),
+        PageId::Region => cx.new(|cx| Region::new(runtime, cx)).into(),
         PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
         PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),

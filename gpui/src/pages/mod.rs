@@ -12,6 +12,7 @@ pub mod keyboard;
 pub mod network;
 pub mod panel;
 pub mod power;
+pub mod region;
 pub mod shortcuts;
 pub mod sound;
 pub mod startup_apps;
