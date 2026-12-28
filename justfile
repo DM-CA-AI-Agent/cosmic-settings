@@ -15,6 +15,11 @@ polkit-actions-dst := usrdir / 'share' / 'polkit-1' / 'actions'
 policy-users-dst := polkit-actions-dst / appid + '.Users.policy'
 polkit-rules-dst := usrdir / 'share' / 'polkit-1' / 'rules.d' / 'cosmic-settings.rules'
 
+# Which front end is built and installed: 'gpui' for the one in gpui/, which needs
+# the cosmic-epoch-gpui checkout around it, or 'iced' for the libcosmic one.
+ui := env('COSMIC_UI', 'iced')
+gpui-target := absolute_path(env('CARGO_TARGET_DIR', 'target')) / 'gpui'
+
 import 'cargo.just'
 
 # Build recipes
@@ -30,7 +35,7 @@ install:
     install -Dm0644 {{'resources' / appid + '.metainfo.xml'}} {{metainfo-dst}}
     install -Dm0644 {{'resources' / 'polkit-1' / 'rules.d' / 'cosmic-settings.rules'}} {{polkit-rules-dst}}
     install -Dm0644 {{'resources' / 'polkit-1' / 'actions' / appid + '.Users.policy'}} {{policy-users-dst}}
-    install -Dm0755 {{cargo-target-dir / 'release' / name}} {{bin-dst}}
+    install -Dm0755 {{ if ui == 'gpui' { gpui-target / 'release' / name } else { cargo-target-dir / 'release' / name } }} {{bin-dst}}
     cd target/xdgen && find * -type f -exec install -Dm0644 '{}' '{{appdir}}/{}' \;
     cd resources/default_schema && find * -type f -exec install -Dm0644 '{}' '{{default-schema-target}}/{}' \;
     cd resources/icons && find * -type f -exec install -Dm0644 '{}' '{{iconsdir}}/{}' \;
