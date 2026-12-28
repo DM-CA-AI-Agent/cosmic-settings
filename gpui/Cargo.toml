@@ -39,6 +39,8 @@ i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester
 i18n-embed-fl = "0.10"
 jiff = "1"
 log = "0.4"
+mime = "0.3.18"
+mime-apps = { package = "cosmic-mime-apps", git = "https://github.com/pop-os/cosmic-mime-apps", features = ["tokio"] }
 nmrs = "3.5.13"
 qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"

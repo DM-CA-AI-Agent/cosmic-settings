@@ -173,7 +173,7 @@ impl RenderOnce for Dropdown {
         let shown = self
             .selected
             .and_then(|index| self.labels.get(index).cloned())
-            .unwrap_or_default();
+            .unwrap_or_else(|| "—".to_string());
         let id = self.id.clone();
         let button = Button::new(self.id.clone(), format!("{shown}  ▾"))
             .kind(ButtonKind::Standard)

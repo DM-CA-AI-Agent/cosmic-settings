@@ -6,6 +6,7 @@ use crate::pages::about::About;
 use crate::pages::appearance::Appearance;
 use crate::pages::bluetooth::Bluetooth;
 use crate::pages::date_time::DateTime;
+use crate::pages::default_apps::DefaultApps;
 use crate::pages::displays::Displays;
 use crate::pages::input::{Device, Input};
 use crate::pages::keyboard::Keyboard;
@@ -14,6 +15,7 @@ use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::sound::Sound;
+use crate::pages::startup_apps::StartupApps;
 use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
 use crate::pages::workspaces::Workspaces;
@@ -156,6 +158,8 @@ pub fn build(
         PageId::Wireless => cx.new(|cx| Network::new(View::Wifi, runtime, cx)).into(),
         PageId::Wired => cx.new(|cx| Network::new(View::Wired, runtime, cx)).into(),
         PageId::Vpn => cx.new(|cx| Network::new(View::Vpn, runtime, cx)).into(),
+        PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
+        PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
         PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),
