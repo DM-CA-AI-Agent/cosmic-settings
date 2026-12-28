@@ -7,6 +7,7 @@ pub mod date_time;
 pub mod displays;
 pub mod input;
 pub mod keyboard;
+pub mod network;
 pub mod panel;
 pub mod power;
 pub mod shortcuts;

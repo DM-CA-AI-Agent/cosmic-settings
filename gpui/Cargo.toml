@@ -39,8 +39,12 @@ i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester
 i18n-embed-fl = "0.10"
 jiff = "1"
 log = "0.4"
+nmrs = "3.5.13"
+qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"
 rust-embed = "8"
+secret-service = { version = "6.0.0", features = ["crypto-rust", "rt-tokio"] }
+secure-string = "0.3.0"
 serde = "1"
 sysinfo = "0.38"
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }

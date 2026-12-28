@@ -9,6 +9,7 @@ use crate::pages::date_time::DateTime;
 use crate::pages::displays::Displays;
 use crate::pages::input::{Device, Input};
 use crate::pages::keyboard::Keyboard;
+use crate::pages::network::{Network, Open, View};
 use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
 use crate::pages::shortcuts::Shortcuts;
@@ -146,6 +147,15 @@ pub fn build(
 ) -> Option<AnyView> {
     let runtime = runtime.clone();
     Some(match page {
+        PageId::Network => {
+            let overview = cx.new(|cx| Network::new(View::Overview, runtime, cx));
+            cx.subscribe(&overview, |shell, _, Open(page), cx| shell.open(*page, cx))
+                .detach();
+            overview.into()
+        }
+        PageId::Wireless => cx.new(|cx| Network::new(View::Wifi, runtime, cx)).into(),
+        PageId::Wired => cx.new(|cx| Network::new(View::Wired, runtime, cx)).into(),
+        PageId::Vpn => cx.new(|cx| Network::new(View::Vpn, runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
         PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),
