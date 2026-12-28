@@ -81,10 +81,17 @@ pub struct Shortcuts {
     keys: Entity<TextInput>,
     name: Entity<TextInput>,
     command: Entity<TextInput>,
-    /// Holds key presses back from the rest of the window while recording.
-    recording: Option<Subscription>,
+    recording: Option<Recording>,
     conflict: Option<Conflict>,
     error: Option<String>,
+}
+
+/// What lasts while a key combination is being recorded.
+struct Recording {
+    /// Holds key presses back from the rest of the window.
+    _keys: Subscription,
+    /// Gives the system its shortcuts back if the page is left meanwhile.
+    _page: Subscription,
 }
 
 fn fill(input: &Entity<TextInput>, text: &str, cx: &mut Context<Shortcuts>) {
@@ -174,13 +181,13 @@ impl Shortcuts {
         cx.notify();
     }
 
-    fn record(&mut self, cx: &mut Context<Self>) {
+    fn record(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.recording.take().is_some() {
             cx.notify();
             return;
         }
         let this = cx.weak_entity();
-        self.recording = Some(cx.intercept_keystrokes(move |event, _, cx| {
+        let keys = cx.intercept_keystrokes(move |event, _, cx| {
             let stroke = event.keystroke.clone();
             cx.stop_propagation();
             this.update(cx, |this, cx| {
@@ -199,7 +206,14 @@ impl Shortcuts {
                 cx.notify();
             })
             .ok();
-        }));
+        });
+        let page = cx.on_release_in(window, |_, window, _| {
+            window.set_inhibit_system_shortcuts(false);
+        });
+        self.recording = Some(Recording {
+            _keys: keys,
+            _page: page,
+        });
         cx.notify();
     }
 
@@ -288,7 +302,7 @@ impl Shortcuts {
                         Button::new("record", fl!("type-key-combination"))
                             .kind(ButtonKind::Standard)
                             .selected(self.recording.is_some())
-                            .on_click(cx.listener(|this, _, _, cx| this.record(cx))),
+                            .on_click(cx.listener(|this, _, window, cx| this.record(window, cx))),
                     )
                     .child(add),
             )
@@ -535,7 +549,9 @@ impl Shortcuts {
 }
 
 impl Render for Shortcuts {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // While recording, combinations the compositor would act on come here.
+        window.set_inhibit_system_shortcuts(self.recording.is_some());
         let query = self.search.read(cx).text().trim().to_lowercase();
         let content = if !query.is_empty() {
             self.results(&query, cx)
