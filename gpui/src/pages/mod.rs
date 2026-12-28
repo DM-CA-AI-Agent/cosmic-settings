@@ -5,6 +5,7 @@ pub mod appearance;
 pub mod date_time;
 pub mod input;
 pub mod keyboard;
+pub mod panel;
 pub mod power;
 pub mod shortcuts;
 pub mod wallpaper;

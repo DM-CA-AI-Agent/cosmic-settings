@@ -7,6 +7,7 @@ use crate::pages::appearance::Appearance;
 use crate::pages::date_time::DateTime;
 use crate::pages::input::{Device, Input};
 use crate::pages::keyboard::Keyboard;
+use crate::pages::panel::{Panel, Which};
 use crate::pages::power::Power;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::wallpaper::Wallpaper;
@@ -148,6 +149,12 @@ pub fn build(
         PageId::Appearance => cx.new(Appearance::new).into(),
         PageId::Keyboard => cx.new(Keyboard::new).into(),
         PageId::Shortcuts => cx.new(Shortcuts::new).into(),
+        PageId::Panel => cx
+            .new(|cx| Panel::new(Which::Panel, runtime.clone(), cx))
+            .into(),
+        PageId::Dock => cx
+            .new(|cx| Panel::new(Which::Dock, runtime.clone(), cx))
+            .into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),
