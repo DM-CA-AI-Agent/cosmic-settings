@@ -4,210 +4,78 @@ version = "1.12.0"
 edition = "2024"
 license = "GPL-3.0-only"
 publish = false
+rust-version = "1.100.0"
+description = "Settings application for the COSMIC desktop environment"
+
+[features]
+# Pop!_OS has a system updater of its own; upstream shows its page only there.
+pop-os = ["dep:pop-system-updater-zbus"]
+
+[dependencies]
+accounts-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+a11y-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+cosmic-bg-config = { git = "https://github.com/pop-os/cosmic-bg" }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", package = "cosmic-config", features = ["macro"] }
+cosmic-comp-config = { git = "https://github.com/pop-os/cosmic-comp" }
+cosmic-idle-config = { git = "https://github.com/pop-os/cosmic-idle" }
+cosmic-panel-config = { git = "https://github.com/pop-os/cosmic-panel" }
+cosmic-osk-config = { git = "https://github.com/pop-os/cosmic-osk" }
+cosmic-protocols = { git = "https://github.com/pop-os/cosmic-protocols" }
+cosmic-randr-shell = { git = "https://github.com/pop-os/cosmic-randr" }
+cosmic-bluez-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+cosmic-settings-bluetooth-subscription = { path = "../subscriptions/bluetooth" }
+cosmic-settings-sound = { path = "../pages/sound" }
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", default-features = false }
+cosmic-settings-daemon-config = { git = "https://github.com/pop-os/cosmic-settings-daemon" }
+cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daemon" }
+hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+timedate1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+upower-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+udev = "0.9"
+# Upstream crates with no UI toolkit in them, built as they are.
+cosmic-settings-wallpaper = { path = "../pages/wallpapers" }
+cosmic-theme-bundle-config = { path = "../theme-bundle-config" }
+# Lives in cosmic-epoch-gpui, so this builds from inside that checkout.
+cosmic-gpui = { path = "../../cosmic-gpui", features = ["single-instance"] }
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61" }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "afe5d528ef8883c23f7c44e1e02347c46fe06a61", features = ["font-kit", "wayland", "x11"] }
+freedesktop-desktop-entry = "0.8.4"
+fontdb = "0.23"
+futures = "0.3"
+gettext-rs = { version = "0.8.0", features = ["gettext-system"] }
+hostname-validator = "1"
+i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
+i18n-embed-fl = "0.10"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+icu = { version = "2.4", features = ["compiled_data"] }
+jiff = "1"
+locale1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
+locales-rs = { git = "https://github.com/AerynOS/locales-rs" }
+log = "0.4"
+mime = "0.3.18"
+mime-apps = { package = "cosmic-mime-apps", git = "https://github.com/pop-os/cosmic-mime-apps", features = ["tokio"] }
+nmrs = "3.5.13"
+num-derive = "0.5.1"
+num-traits = "0.2.19"
+# "3.5.13"
+pwhash = "1"
+pop-system-updater-zbus = { git = "https://github.com/pop-os/system-updater", optional = true }
+qrcode = { version = "0.14", default-features = false }
+env_logger = "0.11"
+ron = "0.12"
+rust-embed = "8"
+rustix = { version = "1", features = ["process"] }
+secret-service = { version = "6.0.0", features = ["crypto-rust", "rt-tokio"] }
+secure-string = "0.3.0"
+sctk = { package = "smithay-client-toolkit", version = "0.20" }
+serde = "1"
+sysinfo = "0.38"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }
+tracing = "0.1"
+xkb-data = "0.2.2"
+zbus_polkit = { version = "7", default-features = false, features = ["tokio"] }
+zbus = { version = "6", default-features = false, features = ["tokio"] }
 
 [build-dependencies]
 xdgen = "0.1"
-
-[dependencies]
-
-zbus_polkit = { version = "7.0.0", optional = true }
-accounts-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-anyhow = "1.0"
-ashpd = { version = "0.14", default-features = false, features = [
-    "location",
-    "tokio",
-], optional = true }
-chrono = "0.4"
-jiff = "1.0"
-clap = { version = "4.6.9", features = ["derive"] }
-color-eyre = "0.6.5"
-cosmic-bg-config.workspace = true
-cosmic-comp-config = { workspace = true, optional = true }
-cosmic-config.workspace = true
-cosmic-idle-config.workspace = true
-cosmic-osk-config = { git = "https://github.com/pop-os/cosmic-osk", features = [
-    "subscription",
-] }
-cosmic-panel-config = { workspace = true, optional = true }
-cosmic-protocols = { git = "https://github.com/pop-os/cosmic-protocols", optional = true }
-cosmic-randr-shell.workspace = true
-cosmic-randr = { workspace = true, optional = true }
-cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daemon", optional = true }
-cosmic-settings-page = { path = "../page" }
-cosmic-settings-accessibility-subscription = { path = "../subscriptions/accessibility", optional = true }
-cosmic-settings-a11y-manager-subscription = { path = "../subscriptions/a11y-manager", optional = true }
-cosmic-settings-airplane-mode-subscription = { path = "../subscriptions/airplane-mode", optional = true }
-cosmic-settings-bluetooth-subscription = { path = "../subscriptions/bluetooth", optional = true }
-cosmic-settings-sound = { path = "../pages/sound", optional = true }
-cosmic-settings-upower-subscription = { path = "../subscriptions/upower", optional = true }
-cosmic-settings-wallpaper = { path = "../pages/wallpapers" }
-cosmic-settings-daemon-config = { git = "https://github.com/pop-os/cosmic-settings-daemon", optional = true }
-cosmic-theme-bundle-config = { path = "../theme-bundle-config" }
-derive_setters = "0.1.9"
-dirs = "7.0.0"
-eyre = "0.6.14"
-freedesktop-desktop-entry = "0.8.4"
-futures = "0.3.34"
-hostname-validator = "1.1.1"
-hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-i18n-embed-fl = "0.10.1"
-image.workspace = true
-jxl-image-rs-integration.workspace = true
-indexmap = "2.14.2"
-itertools = "0.15.0"
-itoa = "1.0.19"
-libcosmic.workspace = true
-iced_winit.workspace = true
-locale1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-pop-system-updater-zbus = { git = "https://github.com/pop-os/system-updater", optional = true }
-sysinfo = { version = "=0.38.0", optional = true }
-mime-apps = { package = "cosmic-mime-apps", git = "https://github.com/pop-os/cosmic-mime-apps", features = [
-    "tokio",
-], optional = true }
-notify = "9.0.0"
-nmrs = { version = "3.5.13", optional = true }
-regex = "1.13.2"
-ron = "0.12"
-rust-embed = "8.14.0"
-sctk = { workspace = true, optional = true }
-secure-string = "0.3.0"
-secret-service = { version = "6.0.0", features = [
-    "crypto-rust",
-    "rt-tokio",
-], optional = true }
-serde = { version = "1.0.229", features = ["derive"] }
-slab = "0.4.12"
-slotmap = "1.1.1"
-static_init = "1.0.4"
-sunrise = "3.0.0"
-timedate1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-tokio = { workspace = true, features = ["fs", "io-util", "process", "sync"] }
-tracing.workspace = true
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-udev = { version = "0.9.3", optional = true }
-upower-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-cosmic-bluez-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings", optional = true }
-url = "2.5.9"
-xcursor = "0.3"
-xkb-data = "0.2.2"
-xkeysym = { version = "0.2.1", optional = true }
-zbus = { version = "6.5", default-features = false, features = [
-    "tokio",
-], optional = true }
-fontdb.workspace = true
-mime = "0.3.18"
-rustix = { version = "1.1.6", features = ["process"] }
-gettext-rs = { version = "0.8.0", features = [
-    "gettext-system",
-], optional = true }
-num-traits = "0.2"
-pwhash = "1"
-which = "8.0.6"
-intmap = "3.1.3"
-
-[dependencies.cosmic-settings-audio-client]
-git = "https://github.com/pop-os/cosmic-settings-daemon"
-features = ["codec"]
-optional = true
-
-[dependencies.icu]
-version = "2.4.0"
-features = ["compiled_data"]
-
-[dependencies.i18n-embed]
-version = "0.16.0"
-features = ["fluent-system", "desktop-requester"]
-
-# Contains region-handling logic for Linux
-[dependencies.locales-rs]
-git = "https://github.com/AerynOS/locales-rs"
-optional = true
-
-[features]
-default = ["a11y", "avif", "linux", "single-instance", "wgpu", "systemd"]
-avif = ["image/avif-native"]
-gettext = ["dep:gettext-rs"]
-systemd = []
-openrc = []
-
-# Default features for Linux
-linux = [
-    "cosmic-comp-config",
-    "page-accessibility",
-    "page-about",
-    "page-bluetooth",
-    "page-date",
-    "page-default-apps",
-    "page-display",
-    "page-input",
-    "page-legacy-applications",
-    "page-networking",
-    "page-power",
-    "page-region",
-    "page-sound",
-    "page-users",
-    "page-window-management",
-    "page-workspaces",
-    "xdg-portal",
-    "wayland",
-]
-
-pop-os = ["dep:pop-system-updater-zbus"]
-
-# Pages
-page-accessibility = [
-    "cosmic-comp-config",
-    "dep:sctk",
-    "dep:cosmic-protocols",
-    "dep:cosmic-settings-config",
-    "dep:cosmic-settings-daemon-config",
-    "dep:cosmic-settings-accessibility-subscription",
-    "dep:cosmic-settings-a11y-manager-subscription",
-]
-page-about = ["dep:hostname1-zbus", "dep:sysinfo", "dep:zbus"]
-page-bluetooth = [
-    "dep:cosmic-settings-bluetooth-subscription",
-    "dep:zbus",
-    "dep:cosmic-bluez-zbus",
-]
-page-date = ["dep:timedate1-zbus", "dep:zbus"]
-page-default-apps = ["dep:cosmic-settings-config", "dep:mime-apps"]
-page-display = ["dep:udev"]
-page-input = [
-    "cosmic-comp-config",
-    "gettext",
-    "dep:cosmic-settings-config",
-    "dep:udev",
-    "dep:xkeysym",
-    "wayland",
-]
-page-legacy-applications = ["cosmic-comp-config", "dep:cosmic-randr", "dep:zbus"]
-page-networking = ["xdg-portal", "dep:nmrs", "dep:secret-service", "dep:zbus"]
-page-power = ["dep:upower-zbus", "dep:zbus"]
-page-region = [
-    "gettext",
-    "dep:locales-rs",
-    "dep:locale1-zbus",
-    "dep:zbus",
-    "dep:accounts-zbus",
-]
-page-sound = ["dep:cosmic-settings-audio-client", "dep:cosmic-settings-sound"]
-page-users = ["xdg-portal", "dep:accounts-zbus", "dep:zbus", "dep:zbus_polkit"]
-page-window-management = ["cosmic-comp-config", "dep:cosmic-settings-config"]
-page-workspaces = ["cosmic-comp-config"]
-
-# Other features
-a11y = ["libcosmic/a11y"]
-ashpd = ["dep:ashpd"]
-cosmic-comp-config = ["dep:cosmic-comp-config"]
-dbus-config = ["libcosmic/dbus-config", "cosmic-config/dbus"]
-single-instance = ["libcosmic/single-instance"]
-test = []
-wayland = [
-    "libcosmic/wayland",
-    "dep:cosmic-panel-config",
-    "dep:cosmic-randr",
-    "iced_winit/wayland",
-]
-wgpu = ["libcosmic/wgpu"]
-xdg-portal = ["ashpd", "libcosmic/xdg-portal"]

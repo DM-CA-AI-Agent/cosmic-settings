@@ -15,11 +15,6 @@ polkit-actions-dst := usrdir / 'share' / 'polkit-1' / 'actions'
 policy-users-dst := polkit-actions-dst / appid + '.Users.policy'
 polkit-rules-dst := usrdir / 'share' / 'polkit-1' / 'rules.d' / 'cosmic-settings.rules'
 
-# Which front end is built and installed: 'gpui' for the one in gpui/, which needs
-# the cosmic-epoch-gpui checkout around it, or 'iced' for the libcosmic one.
-ui := env('COSMIC_UI', 'gpui')
-gpui-target := absolute_path(env('CARGO_TARGET_DIR', 'target')) / 'gpui'
-
 import 'cargo.just'
 
 # Build recipes
@@ -35,7 +30,7 @@ install:
     install -Dm0644 {{'resources' / appid + '.metainfo.xml'}} {{metainfo-dst}}
     install -Dm0644 {{'resources' / 'polkit-1' / 'rules.d' / 'cosmic-settings.rules'}} {{polkit-rules-dst}}
     install -Dm0644 {{'resources' / 'polkit-1' / 'actions' / appid + '.Users.policy'}} {{policy-users-dst}}
-    install -Dm0755 {{ if ui == 'gpui' { gpui-target / 'release' / name } else { cargo-target-dir / 'release' / name } }} {{bin-dst}}
+    install -Dm0755 {{cargo-target-dir / 'release' / name}} {{bin-dst}}
     cd target/xdgen && find * -type f -exec install -Dm0644 '{}' '{{appdir}}/{}' \;
     cd resources/default_schema && find * -type f -exec install -Dm0644 '{}' '{{default-schema-target}}/{}' \;
     cd resources/icons && find * -type f -exec install -Dm0644 '{}' '{{iconsdir}}/{}' \;
@@ -54,36 +49,6 @@ heaptrack *args:
     cargo heaptrack --profile release-with-debug --bin cosmic-settings -- {{args}}
     zstd -dc < heaptrack.cosmic-settings.*.raw.zst + /usr/lib/heaptrack/libexec/heaptrack_env | zstd -c > heaptrack_env.cosmic-settings.zst
     heaptrack_gui heaptrack.cosmic-settings.zst
-
-check-features:
-    #!/usr/bin/env bash
-    set -ex
-    cargo check
-    for service_manager in \
-        "systemd" \
-        "openrc"
-    do
-        cargo check --no-default-features --features "${service_manager}"
-        for feature in \
-            "page-accessibility" \
-            "page-about" \
-            "page-bluetooth" \
-            "page-date" \
-            "page-default-apps" \
-            "page-display" \
-            "page-input" \
-            "page-legacy-applications" \
-            "page-networking" \
-            "page-power" \
-            "page-region" \
-            "page-sound" \
-            "page-users" \
-            "page-window-management" \
-            "page-workspaces"
-        do
-            cargo check --no-default-features --features "${feature},${service_manager}"
-        done
-    done
 
 # Bump cargo version, create git commit, and create tag
 tag version:

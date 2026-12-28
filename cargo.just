@@ -8,7 +8,6 @@ build-debug *args:
 # Compile with release profile
 [no-cd]
 build-release *args: (build-debug '--release' args)
-    {{ if ui == 'gpui' { 'cd gpui && cargo build --release --locked --target-dir "' + gpui-target + '"' } else { '' } }}
 
 # Compile with a vendored tarball
 [no-cd]
