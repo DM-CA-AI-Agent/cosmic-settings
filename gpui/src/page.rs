@@ -5,6 +5,7 @@ use gpui::{AnyView, AppContext, Context};
 use crate::pages::about::About;
 use crate::pages::appearance::Appearance;
 use crate::pages::date_time::DateTime;
+use crate::pages::displays::Displays;
 use crate::pages::input::{Device, Input};
 use crate::pages::keyboard::Keyboard;
 use crate::pages::panel::{Panel, Which};
@@ -155,6 +156,7 @@ pub fn build(
         PageId::Dock => cx
             .new(|cx| Panel::new(Which::Dock, runtime.clone(), cx))
             .into(),
+        PageId::Displays => cx.new(|cx| Displays::new(runtime, cx)).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),

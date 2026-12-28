@@ -3,6 +3,7 @@
 pub mod about;
 pub mod appearance;
 pub mod date_time;
+pub mod displays;
 pub mod input;
 pub mod keyboard;
 pub mod panel;
