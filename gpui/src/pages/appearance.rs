@@ -2,7 +2,7 @@
 //! glass, fonts, icons, custom colors and saved themes.
 
 use cosmic_config::{ConfigSet, CosmicConfigEntry};
-use cosmic_gpui::{Button, ButtonKind, CosmicTheme, TextInput, TextInputEvent, rgba};
+use cosmic_gpui::{Button, ButtonKind, CosmicTheme, Hsv, TextInput, TextInputEvent, rgba};
 use cosmic_panel_config::CosmicPanelConfig;
 use cosmic_theme::palette::{Srgb, Srgba};
 use cosmic_theme::{CornerRadii, Density, Roundness, Spacing, Theme, ThemeBuilder, ThemeMode};
@@ -134,6 +134,8 @@ pub struct Appearance {
     font_search: Entity<TextInput>,
     icon_themes: icons::Themes,
     color_inputs: Vec<Entity<TextInput>>,
+    /// The color whose picker is open, and where the picker stands.
+    picker: Option<(colors::Target, Hsv)>,
     themes: themes::Themes,
 }
 
@@ -182,6 +184,7 @@ impl Appearance {
         let saved = themes::Themes::new(cx);
         let mut page = Self {
             color_inputs,
+            picker: None,
             themes: saved,
             custom_glass: false,
             fonts: fonts::Families::default(),
@@ -203,6 +206,7 @@ impl Appearance {
 
     /// Takes up the theme on screen again after something else replaced it.
     fn reread(&mut self, cx: &mut Context<Self>) {
+        self.picker = None;
         self.builder = load_builder(self.mode.is_dark);
         self.density = super::read(self.toolkit.as_ref(), "interface_density", self.density);
         self.list_themes();
@@ -236,6 +240,7 @@ impl Appearance {
             return;
         }
         self.mode.is_dark = dark;
+        self.picker = None;
         self.builder = load_builder(dark);
         self.list_themes();
         // Stores the built theme too, in case this mode never had one.
@@ -264,6 +269,7 @@ impl Appearance {
     }
 
     fn reset(&mut self, cx: &mut Context<Self>) {
+        self.picker = None;
         self.custom_glass = false;
         self.font_list = None;
         let dark = self.mode.is_dark;
@@ -314,7 +320,15 @@ impl Appearance {
             .gap(px(8.0))
             .child(cosmic_gpui::body(fl!("accent-color")))
             .child(swatches)
-            .child(div().w(px(140.0)).child(self.hex.clone()))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.0))
+                    .child(self.picker_swatch(colors::Target::Accent, cx))
+                    .child(div().w(px(140.0)).child(self.hex.clone())),
+            )
+            .children(self.picker_for(colors::Target::Accent, cx))
             .into_any_element()
     }
 }
