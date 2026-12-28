@@ -1,7 +1,7 @@
 //! The panel and the dock, and the applets on them.
 
 use cosmic_config::CosmicConfigEntry;
-use cosmic_gpui::{Button, ButtonKind};
+use cosmic_gpui::{Button, ButtonKind, CosmicTheme, rgba};
 use cosmic_panel_config::{
     AutoHide, CosmicPanelBackground, CosmicPanelConfig, CosmicPanelContainerConfig,
     CosmicPanelOuput, PanelAnchor, PanelSize,
@@ -9,7 +9,7 @@ use cosmic_panel_config::{
 use cosmic_theme::Density;
 use freedesktop_desktop_entry::DesktopEntry;
 use gpui::prelude::*;
-use gpui::{AnyElement, Context, IntoElement, Render, Window, div, px};
+use gpui::{AnyElement, AppContext, Context, IntoElement, Render, SharedString, Window, div, px};
 
 use crate::ui::{self, Dropdown};
 
@@ -52,6 +52,41 @@ fn segments(config: &CosmicPanelConfig) -> Segments {
         config.plugins_center.clone().unwrap_or_default(),
         end,
     ]
+}
+
+/// Puts the applet `id` at `index` of `segment`, taking the place of the one
+/// there. An index past the end appends.
+fn dropped(mut segments: Segments, id: &str, segment: usize, index: usize) -> Segments {
+    let from = segments.iter().enumerate().find_map(|(segment, applets)| {
+        let index = applets.iter().position(|applet| applet == id)?;
+        Some((segment, index))
+    });
+    if let Some((from, at)) = from {
+        let applet = segments[from].remove(at);
+        let index = index.min(segments[segment].len());
+        segments[segment].insert(index, applet);
+    }
+    segments
+}
+
+/// An applet being dragged, and what it looks like on the way.
+#[derive(Clone)]
+struct DraggedApplet {
+    id: String,
+    name: SharedString,
+}
+
+impl Render for DraggedApplet {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = CosmicTheme::get(cx);
+        div()
+            .px(px(12.0))
+            .py(px(4.0))
+            .rounded(px(8.0))
+            .bg(rgba(theme.background(false).component.hover))
+            .text_color(rgba(theme.background(false).on))
+            .child(self.name.clone())
+    }
 }
 
 /// Where an applet can be taken from where it is.
@@ -491,6 +526,19 @@ impl Panel {
         ]
     }
 
+    fn drop_applet(&mut self, id: &str, segment: usize, index: usize, cx: &mut Context<Self>) {
+        // Read again rather than kept from the frame the drag started in.
+        let name = self.which.name();
+        let Some(panel) = self.config.as_ref().and_then(|config| load(config, name)) else {
+            return;
+        };
+        let now = segments(&panel);
+        let next = dropped(now.clone(), id, segment, index);
+        if next != now {
+            self.set_segments(next, cx);
+        }
+    }
+
     fn applet_name(&self, id: &str) -> String {
         self.applets
             .iter()
@@ -509,6 +557,7 @@ impl Panel {
             fl!("center-segment"),
             fl!("end-segment"),
         ];
+        let lit = rgba(CosmicTheme::get(cx).background(false).component.hover);
         titles
             .into_iter()
             .enumerate()
@@ -540,13 +589,34 @@ impl Panel {
                                 c.child(button("→".into(), Move::NextSegment, 3))
                             })
                             .child(button(fl!("remove"), Move::Remove, 4));
-                        ui::row(self.applet_name(id), None, controls)
+                        let name = self.applet_name(id);
+                        let dragged = DraggedApplet {
+                            id: id.clone(),
+                            name: name.clone().into(),
+                        };
+                        div()
+                            .id(("applet-row", segment * 10_000 + index))
+                            .cursor_grab()
+                            .on_drag(dragged, |dragged, _, _, cx| cx.new(|_| dragged.clone()))
+                            .drag_over::<DraggedApplet>(move |style, _, _, _| style.bg(lit))
+                            .on_drop(cx.listener(move |this, dragged: &DraggedApplet, _, cx| {
+                                this.drop_applet(&dragged.id, segment, index, cx);
+                            }))
+                            .child(ui::row(name, None, controls))
+                            .into_any_element()
                     })
                     .collect();
                 if rows.is_empty() {
                     rows.push(ui::value("—").into_any_element());
                 }
-                ui::section(Some(title), rows, cx)
+                // Dropped beside the rows, an applet goes to the end.
+                div()
+                    .id(("segment", segment))
+                    .on_drop(cx.listener(move |this, dragged: &DraggedApplet, _, cx| {
+                        this.drop_applet(&dragged.id, segment, usize::MAX, cx);
+                    }))
+                    .child(ui::section(Some(title), rows, cx))
+                    .into_any_element()
             })
             .collect()
     }
@@ -665,6 +735,19 @@ mod tests {
             ["abc", "", ""]
         );
         assert_eq!(ids(moved(segments(), 1, 0, Move::Remove)), ["ab", "", ""]);
+    }
+
+    #[test]
+    fn a_dropped_applet_takes_the_place_it_lands_on() {
+        let ids = |s: Segments| s.map(|segment| segment.join(""));
+        assert_eq!(ids(dropped(segments(), "a", 0, 1)), ["ba", "c", ""]);
+        assert_eq!(ids(dropped(segments(), "b", 0, 0)), ["ba", "c", ""]);
+        assert_eq!(ids(dropped(segments(), "c", 0, 1)), ["acb", "", ""]);
+        assert_eq!(
+            ids(dropped(segments(), "a", 2, usize::MAX)),
+            ["b", "c", "a"]
+        );
+        assert_eq!(dropped(segments(), "gone", 0, 0), segments());
     }
 
     #[test]
