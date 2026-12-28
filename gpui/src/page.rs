@@ -6,6 +6,7 @@ use crate::pages::about::About;
 use crate::pages::date_time::DateTime;
 use crate::pages::input::{Device, Input};
 use crate::pages::power::Power;
+use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
 use crate::pages::workspaces::Workspaces;
 use crate::shell::Shell;
@@ -139,6 +140,7 @@ pub fn build(
     Some(match page {
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
+        PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),

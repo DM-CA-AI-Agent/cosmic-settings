@@ -1,5 +1,9 @@
 //! COSMIC Settings on GPUI.
 
+// The upstream files compiled into this crate reach cosmic-config this way.
+extern crate self as cosmic;
+pub use cosmic_config;
+
 #[macro_use]
 mod localize;
 mod page;

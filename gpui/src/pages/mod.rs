@@ -4,6 +4,7 @@ pub mod about;
 pub mod date_time;
 pub mod input;
 pub mod power;
+pub mod wallpaper;
 pub mod windows;
 pub mod workspaces;
 
