@@ -41,6 +41,7 @@ cosmic-gpui = { path = "../../cosmic-gpui", features = ["single-instance"] }
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "722d2d5dae322eef0113fd54f5fcdf5746791f36" }
 gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "722d2d5dae322eef0113fd54f5fcdf5746791f36", features = ["font-kit", "wayland", "x11"] }
 freedesktop-desktop-entry = "0.8.4"
+fontdb = "0.23"
 futures = "0.3"
 gettext-rs = { version = "0.8.0", features = ["gettext-system"] }
 hostname-validator = "1"

@@ -1,4 +1,5 @@
-//! Light or dark, accent color, corner style, density and window frames.
+//! Light or dark, accent color, corner style, density, window frames, frosted
+//! glass, fonts and icons.
 
 use cosmic_config::{ConfigSet, CosmicConfigEntry};
 use cosmic_gpui::{Button, ButtonKind, CosmicTheme, TextInput, TextInputEvent, rgba};
@@ -10,6 +11,10 @@ use gpui::prelude::*;
 use gpui::{AnyElement, AppContext, Context, Entity, IntoElement, Render, Window, div, px};
 
 use crate::ui;
+
+mod fonts;
+mod frosted;
+mod icons;
 
 const DENSITIES: [Density; 3] = [Density::Compact, Density::Standard, Density::Spacious];
 const ROUNDNESS: [Roundness; 3] = [
@@ -118,6 +123,12 @@ pub struct Appearance {
     density: Density,
     hex: Entity<TextInput>,
     failed: bool,
+    /// The blur and glass sliders are shown even for a named look's values.
+    custom_glass: bool,
+    fonts: fonts::Families,
+    font_list: Option<fonts::Which>,
+    font_search: Entity<TextInput>,
+    themes: icons::Themes,
 }
 
 impl Appearance {
@@ -138,7 +149,34 @@ impl Appearance {
             }
         })
         .detach();
+        let search = fl!("type-to-search");
+        let font_search = cx.new(|cx| TextInput::new(search, cx));
+        cx.subscribe(&font_search, |_, _, _, cx| cx.notify())
+            .detach();
+        cx.spawn(async move |this, cx| {
+            let fonts = cx.background_spawn(async { fonts::load() }).await;
+            this.update(cx, |this, cx| {
+                this.fonts = fonts;
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+        cx.spawn(async move |this, cx| {
+            let themes = cx.background_spawn(async { icons::load() }).await;
+            this.update(cx, |this, cx| {
+                this.themes = themes;
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
         Self {
+            custom_glass: false,
+            fonts: fonts::Families::default(),
+            font_list: None,
+            font_search,
+            themes: icons::Themes::default(),
             builder: load_builder(mode.is_dark),
             mode_config,
             mode,
@@ -203,6 +241,8 @@ impl Appearance {
     }
 
     fn reset(&mut self, cx: &mut Context<Self>) {
+        self.custom_glass = false;
+        self.font_list = None;
         let dark = self.mode.is_dark;
         let defaults = if dark {
             ThemeBuilder::dark()
@@ -390,6 +430,26 @@ impl Render for Appearance {
             .child(ui::section(
                 Some(fl!("window-management-appearance")),
                 windows,
+                cx,
+            ))
+            .child(ui::section(
+                Some(fl!("style", "frosted-glass")),
+                self.frosted_rows(cx),
+                cx,
+            ))
+            .child(ui::section(
+                Some(fl!("font-and-icons")),
+                self.font_rows(cx),
+                cx,
+            ))
+            .child(ui::section(
+                Some(fl!("icon-theme")),
+                [self.icon_grid(cx)],
+                cx,
+            ))
+            .child(ui::section(
+                Some(fl!("cursor-theme")),
+                self.cursor_rows(cx),
                 cx,
             ))
             .child(

@@ -1370,6 +1370,7 @@ dependencies = [
  "cosmic-theme",
  "cosmic-theme-bundle-config",
  "env_logger",
+ "fontdb",
  "freedesktop-desktop-entry",
  "futures",
  "gettext-rs",
