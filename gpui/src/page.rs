@@ -1,0 +1,172 @@
+//! The tree of settings pages and the names they're opened by.
+
+use gpui::{AnyView, AppContext, Context};
+
+use crate::pages::about::About;
+use crate::pages::date_time::DateTime;
+use crate::pages::input::{Device, Input};
+use crate::pages::power::Power;
+use crate::pages::windows::Windows;
+use crate::pages::workspaces::Workspaces;
+use crate::shell::Shell;
+
+macro_rules! pages {
+    ($($variant:ident($command:literal, $depth:literal, $title:expr),)*) => {
+        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        pub enum PageId {
+            $($variant,)*
+        }
+
+        /// Every page, in the order the sidebar lists them.
+        pub const PAGES: &[PageId] = &[$(PageId::$variant,)*];
+
+        impl PageId {
+            /// The name `cosmic-settings <name>` opens the page by.
+            pub fn command(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $command,)*
+                }
+            }
+
+            /// How deeply the page is nested.
+            pub fn depth(self) -> u8 {
+                match self {
+                    $(Self::$variant => $depth,)*
+                }
+            }
+
+            pub fn title(self) -> String {
+                match self {
+                    $(Self::$variant => $title,)*
+                }
+            }
+        }
+    };
+}
+
+pages! {
+    Network("network", 0, fl!("network-and-wireless")),
+    Wireless("wireless", 1, fl!("wifi")),
+    Wired("wired", 1, fl!("wired")),
+    Vpn("vpn", 1, fl!("vpn")),
+    Bluetooth("bluetooth", 0, fl!("bluetooth")),
+    Accessibility("accessibility", 0, fl!("accessibility")),
+    Magnifier("accessibility-magnifier", 1, fl!("magnifier")),
+    Desktop("desktop", 0, fl!("desktop")),
+    Wallpaper("wallpaper", 1, fl!("wallpaper")),
+    Appearance("appearance", 1, fl!("appearance")),
+    Panel("panel", 1, fl!("panel")),
+    Dock("dock", 1, fl!("dock")),
+    Windows("window-management", 1, fl!("window-management")),
+    Workspaces("workspaces", 1, fl!("workspaces")),
+    Displays("displays", 0, fl!("display")),
+    Sound("sound", 0, fl!("sound")),
+    Power("power", 0, fl!("power")),
+    Input("input", 0, fl!("input-devices")),
+    Keyboard("keyboard", 1, fl!("keyboard")),
+    Mouse("mouse", 1, fl!("mouse")),
+    Touchpad("touchpad", 1, fl!("touchpad")),
+    Applications("applications", 0, fl!("applications")),
+    DefaultApps("default-apps", 1, fl!("default-apps")),
+    StartupApps("startup-apps", 1, fl!("startup-apps")),
+    Time("time", 0, fl!("time")),
+    DateTime("date-time", 1, fl!("time-date")),
+    Region("region-language", 1, fl!("time-region")),
+    System("system", 0, fl!("system")),
+    Users("users", 1, fl!("users")),
+    About("about", 1, fl!("about")),
+    Updates("os-updates", 1, fl!("firmware")),
+}
+
+/// The page `name` opens. Names upstream spells more than one way all work.
+pub fn named(name: &str) -> Option<PageId> {
+    let name = match name {
+        "accessibility-osk" => "accessibility",
+        "dock-applet" => "dock",
+        "panel-applet" => "panel",
+        "legacy-applications" => "applications",
+        other => other,
+    };
+    PAGES.iter().copied().find(|page| page.command() == name)
+}
+
+/// The pages directly under `parent`.
+pub fn children(parent: PageId) -> Vec<PageId> {
+    PAGES
+        .iter()
+        .copied()
+        .skip_while(|page| *page != parent)
+        .skip(1)
+        .take_while(|page| page.depth() > parent.depth())
+        .collect()
+}
+
+fn parent(page: PageId) -> Option<PageId> {
+    let index = PAGES.iter().position(|p| *p == page)?;
+    PAGES[..index]
+        .iter()
+        .rev()
+        .copied()
+        .find(|p| p.depth() < page.depth())
+}
+
+/// What the sidebar shows: while searching, every page whose title matches;
+/// otherwise the top pages, with the current one's group opened.
+pub fn listed(current: PageId, query: &str) -> Vec<(PageId, u8)> {
+    let query = query.trim().to_lowercase();
+    if !query.is_empty() {
+        return PAGES
+            .iter()
+            .filter(|page| page.title().to_lowercase().contains(&query))
+            .map(|page| (*page, 0))
+            .collect();
+    }
+    let group = parent(current).unwrap_or(current);
+    PAGES
+        .iter()
+        .filter(|page| page.depth() == 0 || parent(**page) == Some(group))
+        .map(|page| (*page, page.depth()))
+        .collect()
+}
+
+/// A fresh view of `page`, if it has been ported.
+pub fn build(
+    page: PageId,
+    runtime: &tokio::runtime::Handle,
+    cx: &mut Context<Shell>,
+) -> Option<AnyView> {
+    let runtime = runtime.clone();
+    Some(match page {
+        PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),
+        PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
+        PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
+        PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
+        PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),
+        PageId::Windows => cx.new(Windows::new).into(),
+        PageId::Workspaces => cx.new(|_| Workspaces::new()).into(),
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_page_opens_by_its_name() {
+        for page in PAGES {
+            assert_eq!(named(page.command()), Some(*page));
+        }
+        assert_eq!(named("panel-applet"), Some(PageId::Panel));
+        assert_eq!(named("nonsense"), None);
+    }
+
+    #[test]
+    fn the_sidebar_opens_only_the_current_group() {
+        let listed: Vec<_> = listed(PageId::Mouse, "").iter().map(|p| p.0).collect();
+        assert!(listed.contains(&PageId::Touchpad));
+        assert!(listed.contains(&PageId::Network));
+        assert!(!listed.contains(&PageId::Wireless));
+        assert_eq!(children(PageId::Time), [PageId::DateTime, PageId::Region]);
+    }
+}
