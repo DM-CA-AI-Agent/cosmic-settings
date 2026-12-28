@@ -18,6 +18,7 @@ use crate::pages::region::Region;
 use crate::pages::shortcuts::Shortcuts;
 use crate::pages::sound::Sound;
 use crate::pages::startup_apps::StartupApps;
+use crate::pages::users::Users;
 use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
 use crate::pages::workspaces::Workspaces;
@@ -171,6 +172,7 @@ pub fn build(
             .new(|cx| Accessibility::new(accessibility::View::Magnifier, runtime, cx))
             .into(),
         PageId::Region => cx.new(|cx| Region::new(runtime, cx)).into(),
+        PageId::Users => cx.new(|cx| Users::new(runtime, cx)).into(),
         PageId::DefaultApps => cx.new(|cx| DefaultApps::new(runtime, cx)).into(),
         PageId::StartupApps => cx.new(|cx| StartupApps::new(runtime, cx)).into(),
         PageId::About => cx.new(|cx| About::new(runtime, cx)).into(),

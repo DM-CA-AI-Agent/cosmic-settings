@@ -16,6 +16,7 @@ pub mod region;
 pub mod shortcuts;
 pub mod sound;
 pub mod startup_apps;
+pub mod users;
 pub mod wallpaper;
 pub mod windows;
 pub mod workspaces;

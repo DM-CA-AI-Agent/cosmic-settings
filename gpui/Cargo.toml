@@ -42,6 +42,7 @@ gettext-rs = { version = "0.8.0", features = ["gettext-system"] }
 hostname-validator = "1"
 i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
 i18n-embed-fl = "0.10"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 icu = { version = "2.4", features = ["compiled_data"] }
 jiff = "1"
 locale1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
@@ -53,6 +54,7 @@ nmrs = "3.5.13"
 num-derive = "0.5.1"
 num-traits = "0.2.19"
 # "3.5.13"
+pwhash = "1"
 qrcode = { version = "0.14", default-features = false }
 env_logger = "0.11"
 rust-embed = "8"
@@ -62,7 +64,9 @@ secure-string = "0.3.0"
 sctk = { package = "smithay-client-toolkit", version = "0.20" }
 serde = "1"
 sysinfo = "0.38"
+tempfile = "3"
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }
 tracing = "0.1"
 xkb-data = "0.2.2"
+zbus_polkit = { version = "7", default-features = false, features = ["tokio"] }
 zbus = { version = "6", default-features = false, features = ["tokio"] }
