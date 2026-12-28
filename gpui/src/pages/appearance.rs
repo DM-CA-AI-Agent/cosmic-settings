@@ -16,6 +16,7 @@ mod colors;
 mod fonts;
 mod frosted;
 mod icons;
+mod previews;
 mod themes;
 
 const DENSITIES: [Density; 3] = [Density::Compact, Density::Standard, Density::Spacious];
@@ -137,6 +138,7 @@ pub struct Appearance {
     /// The color whose picker is open, and where the picker stands.
     picker: Option<(colors::Target, Hsv)>,
     themes: themes::Themes,
+    previews: [previews::Preview; 2],
 }
 
 impl Appearance {
@@ -186,6 +188,7 @@ impl Appearance {
             color_inputs,
             picker: None,
             themes: saved,
+            previews: previews::load(),
             custom_glass: false,
             fonts: fonts::Families::default(),
             font_list: None,
@@ -209,6 +212,7 @@ impl Appearance {
         self.picker = None;
         self.builder = load_builder(self.mode.is_dark);
         self.density = super::read(self.toolkit.as_ref(), "interface_density", self.density);
+        self.previews = previews::load();
         self.list_themes();
         cx.notify();
     }
@@ -229,6 +233,7 @@ impl Appearance {
         }
         self.failed = failed;
         self.builder = load_builder(self.mode.is_dark);
+        self.previews = previews::load();
         cx.notify();
     }
 
@@ -270,9 +275,9 @@ impl Appearance {
 
     fn reset(&mut self, cx: &mut Context<Self>) {
         self.picker = None;
+        let dark = self.mode.is_dark;
         self.custom_glass = false;
         self.font_list = None;
-        let dark = self.mode.is_dark;
         let defaults = if dark {
             ThemeBuilder::dark()
         } else {
@@ -335,22 +340,8 @@ impl Appearance {
 
 impl Render for Appearance {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let dark = self.mode.is_dark;
         let mode = [
-            ui::radio(
-                "dark",
-                fl!("dark"),
-                dark,
-                cx.listener(|this, (): &(), _, cx| this.set_dark(true, cx)),
-                cx,
-            ),
-            ui::radio(
-                "light",
-                fl!("light"),
-                !dark,
-                cx.listener(|this, (): &(), _, cx| this.set_dark(false, cx)),
-                cx,
-            ),
+            self.mode_cards(cx),
             ui::toggle(
                 "auto-switch",
                 fl!("auto-switch"),
