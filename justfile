@@ -17,7 +17,7 @@ polkit-rules-dst := usrdir / 'share' / 'polkit-1' / 'rules.d' / 'cosmic-settings
 
 # Which front end is built and installed: 'gpui' for the one in gpui/, which needs
 # the cosmic-epoch-gpui checkout around it, or 'iced' for the libcosmic one.
-ui := env('COSMIC_UI', 'iced')
+ui := env('COSMIC_UI', 'gpui')
 gpui-target := absolute_path(env('CARGO_TARGET_DIR', 'target')) / 'gpui'
 
 import 'cargo.just'
