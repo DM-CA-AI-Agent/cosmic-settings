@@ -21,14 +21,15 @@ cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daem
 hostname1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 timedate1-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
 upower-zbus = { git = "https://github.com/pop-os/dbus-settings-bindings" }
-# Lives in cosmic-epoch-gpui, so this builds from inside that checkout.
 # Upstream crates with no UI toolkit in them, built as they are.
 cosmic-settings-wallpaper = { path = "../pages/wallpapers" }
 cosmic-theme-bundle-config = { path = "../theme-bundle-config" }
+# Lives in cosmic-epoch-gpui, so this builds from inside that checkout.
 cosmic-gpui = { path = "../../cosmic-gpui", features = ["single-instance"] }
 gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9ad5df74c1f58dd61690dad599a6ca1905c51f5d" }
 gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9ad5df74c1f58dd61690dad599a6ca1905c51f5d", features = ["font-kit", "wayland", "x11"] }
 futures = "0.3"
+gettext-rs = { version = "0.8.0", features = ["gettext-system"] }
 hostname-validator = "1"
 i18n-embed = { version = "0.16", features = ["fluent-system", "desktop-requester"] }
 i18n-embed-fl = "0.10"
@@ -40,4 +41,5 @@ serde = "1"
 sysinfo = "0.38"
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }
 tracing = "0.1"
+xkb-data = "0.2.2"
 zbus = { version = "6", default-features = false, features = ["tokio"] }

@@ -6,7 +6,9 @@ use crate::pages::about::About;
 use crate::pages::appearance::Appearance;
 use crate::pages::date_time::DateTime;
 use crate::pages::input::{Device, Input};
+use crate::pages::keyboard::Keyboard;
 use crate::pages::power::Power;
+use crate::pages::shortcuts::Shortcuts;
 use crate::pages::wallpaper::Wallpaper;
 use crate::pages::windows::Windows;
 use crate::pages::workspaces::Workspaces;
@@ -66,6 +68,7 @@ pages! {
     Power("power", 0, fl!("power")),
     Input("input", 0, fl!("input-devices")),
     Keyboard("keyboard", 1, fl!("keyboard")),
+    Shortcuts("keyboard-shortcuts", 1, fl!("keyboard-shortcuts")),
     Mouse("mouse", 1, fl!("mouse")),
     Touchpad("touchpad", 1, fl!("touchpad")),
     Applications("applications", 0, fl!("applications")),
@@ -143,6 +146,8 @@ pub fn build(
         PageId::DateTime => cx.new(|cx| DateTime::new(runtime, cx)).into(),
         PageId::Wallpaper => cx.new(|cx| Wallpaper::new(runtime, cx)).into(),
         PageId::Appearance => cx.new(Appearance::new).into(),
+        PageId::Keyboard => cx.new(Keyboard::new).into(),
+        PageId::Shortcuts => cx.new(Shortcuts::new).into(),
         PageId::Power => cx.new(|cx| Power::new(runtime, cx)).into(),
         PageId::Mouse => cx.new(|_| Input::new(Device::Mouse)).into(),
         PageId::Touchpad => cx.new(|_| Input::new(Device::Touchpad)).into(),
