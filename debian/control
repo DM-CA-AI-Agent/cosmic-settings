@@ -8,8 +8,10 @@ Build-Depends:
     libdav1d-dev,
     libinput-dev,
     libudev-dev,
+    libfontconfig-dev,
     libwayland-dev,
     libxkbcommon-dev,
+    libxkbcommon-x11-dev,
     pkg-config,
     rust-all,
 Standards-Version: 4.6.2

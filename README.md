@@ -15,6 +15,15 @@ The accent palettes on the Appearance settings page are configurable through the
 
 ## Build
 
+### Checkout
+
+This port is built on [GPUI](https://github.com/DM-CA-AI-Agent/gpui). It depends on `cosmic-gpui` by path, so build it from inside a checkout of `cosmic-epoch-gpui`:
+
+```sh
+git clone --recurse-submodules https://github.com/DM-CA-AI-Agent/cosmic-epoch-gpui
+cd cosmic-epoch-gpui/cosmic-settings
+```
+
 ### Dependencies
 
 See the `Build-Depends` section of the [debian control file](./debian/control).
@@ -46,7 +55,7 @@ Developers should install [rustup][rustup] and configure their editor to use [ru
 
 Run the cosmic-settings binary with `just run` so that logs will be emitted to stderr, and crashes will generate detailed backtraces. Applications shouldn't crash, so when writing code, avoid use of `unwrap()` and `expect()`. Instead, log errors with `tracing::error!()` or `tracing::warn!()`.
 
-To improve compilation times, use Rust >= 1.90.0 and configure [sccache][sccache] for use with Rust.
+To improve compilation times, use the toolchain in `rust-toolchain.toml` and configure [sccache][sccache] for use with Rust.
 
 ## License
 

@@ -50,36 +50,6 @@ heaptrack *args:
     zstd -dc < heaptrack.cosmic-settings.*.raw.zst + /usr/lib/heaptrack/libexec/heaptrack_env | zstd -c > heaptrack_env.cosmic-settings.zst
     heaptrack_gui heaptrack.cosmic-settings.zst
 
-check-features:
-    #!/usr/bin/env bash
-    set -ex
-    cargo check
-    for service_manager in \
-        "systemd" \
-        "openrc"
-    do
-        cargo check --no-default-features --features "${service_manager}"
-        for feature in \
-            "page-accessibility" \
-            "page-about" \
-            "page-bluetooth" \
-            "page-date" \
-            "page-default-apps" \
-            "page-display" \
-            "page-input" \
-            "page-legacy-applications" \
-            "page-networking" \
-            "page-power" \
-            "page-region" \
-            "page-sound" \
-            "page-users" \
-            "page-window-management" \
-            "page-workspaces"
-        do
-            cargo check --no-default-features --features "${feature},${service_manager}"
-        done
-    done
-
 # Bump cargo version, create git commit, and create tag
 tag version:
     find -type f -name Cargo.toml -exec sed -i '0,/^version/s/^version.*/version = "{{version}}"/' '{}' \; -exec git add '{}' \;

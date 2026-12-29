@@ -1,292 +1,116 @@
-// Copyright 2023 System76 <info@system76.com>
-// SPDX-License-Identifier: GPL-3.0-only
+//! COSMIC Settings on GPUI.
 
-#![allow(clippy::cast_precision_loss)]
-#![allow(clippy::cast_sign_loss)]
-#![allow(clippy::cast_possible_truncation)]
-#![allow(clippy::cast_lossless)]
-#![allow(clippy::too_many_lines)]
-
-#[cfg(not(any(feature = "systemd", feature = "openrc")))]
-compile_error!(
-    "At least one service manager feature must be enabled. \
-     Enable 'systemd' or 'openrc' for bluetooth service management."
-);
-
-pub mod app;
-use std::str::FromStr;
-
-pub use app::{Message, SettingsApp};
-pub mod config;
+// The upstream files compiled into this crate reach cosmic-config this way.
+extern crate self as cosmic;
+pub use cosmic_config;
 
 #[macro_use]
-pub mod localize;
-pub mod pages;
-pub mod service_manager;
-pub mod subscription;
-pub mod theme;
-pub mod utils;
-pub mod widget;
+mod localize;
+mod command;
+mod page;
+mod pages;
+mod shell;
+mod ui;
 
-use std::path::PathBuf;
+use crate::pages::appearance;
+use cosmic_gpui::{Activation, CosmicTheme, Instance, single_instance};
+use futures::StreamExt;
+use gpui::{
+    App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px,
+    size,
+};
 
-use clap::{Parser, Subcommand};
-use cosmic::app::CosmicFlags;
-use cosmic::iced::Limits;
-use i18n_embed::DesktopLanguageRequester;
-use ron::error::SpannedError;
-use serde::{Deserialize, Serialize};
-use tracing_subscriber::prelude::*;
+const APP_ID: &str = "com.system76.CosmicSettings";
 
-#[derive(Parser, Debug, Serialize, Deserialize, Clone)]
-#[command(author, version, about, long_about = None)]
-#[command(propagate_version = true)]
-pub struct Args {
-    #[command(subcommand)]
-    sub_command: Option<PageCommands>,
-}
-
-#[derive(Subcommand, Debug, Serialize, Deserialize, Clone)]
-pub enum AppearanceCommands {
-    /// Import a theme from a RON file
-    Import {
-        /// Path to the theme file
-        path: PathBuf,
-    },
-    /// Export the current theme to a RON file
-    Export {
-        /// Path where the theme file will be saved
-        path: PathBuf,
-    },
-}
-
-#[cfg(feature = "page-input")]
-#[derive(Subcommand, Debug, Serialize, Deserialize, Clone)]
-pub enum KeyboardCommands {
-    /// Keyboard Shortcuts settings page
-    Shortcuts {
-        #[command(subcommand)]
-        command: Option<ShortcutsCommands>,
-    },
-}
-
-#[cfg(feature = "page-input")]
-#[derive(Subcommand, Debug, Serialize, Deserialize, Clone)]
-pub enum ShortcutsCommands {
-    /// Custom Shortcuts settings page
-    Custom,
-}
-
-#[derive(Subcommand, Debug, Serialize, Deserialize, Clone)]
-pub enum PageCommands {
-    /// Accessibility settings page
-    #[cfg(feature = "page-accessibility")]
-    Accessibility,
-    /// Accessibility Magnifier settings page
-    #[cfg(feature = "page-accessibility")]
-    AccessibilityMagnifier,
-    /// Accessibility OSK settings page
-    #[cfg(feature = "page-accessibility")]
-    AccessibilityOsk,
-    /// About settings page
-    #[cfg(feature = "page-about")]
-    About,
-    /// Appearance settings page
-    Appearance {
-        #[command(subcommand)]
-        command: Option<AppearanceCommands>,
-    },
-    /// Applications settings page
-    Applications,
-    /// Bluetooth settings page
-    #[cfg(feature = "page-bluetooth")]
-    Bluetooth,
-    /// Date & Time settings page
-    #[cfg(feature = "page-date")]
-    DateTime,
-    /// Default application associations
-    #[cfg(feature = "page-default-apps")]
-    DefaultApps,
-    /// Desktop settings page
-    Desktop,
-    /// Displays settings page
-    #[cfg(feature = "page-display")]
-    Displays,
-    /// Dock settings page
-    #[cfg(feature = "wayland")]
-    Dock,
-    /// Dock applets page
-    #[cfg(feature = "wayland")]
-    DockApplet,
-    /// Input Devices settings page
-    #[cfg(feature = "page-input")]
-    Input,
-    /// Keyboard settings page
-    #[cfg(feature = "page-input")]
-    Keyboard {
-        #[command(subcommand)]
-        command: Option<KeyboardCommands>,
-    },
-    /// Legacy Applications settings page
-    #[cfg(feature = "page-legacy-applications")]
-    LegacyApplications,
-    /// Mouse settings page
-    #[cfg(feature = "page-input")]
-    Mouse,
-    /// Network settings page
-    #[cfg(feature = "page-networking")]
-    Network,
-    #[cfg(feature = "pop-os")]
-    OsUpdates,
-    /// Panel settings page
-    #[cfg(feature = "wayland")]
-    Panel,
-    /// Panel applets page
-    #[cfg(feature = "wayland")]
-    PanelApplet,
-    /// Power settings page
-    #[cfg(feature = "page-power")]
-    Power,
-    /// Region & Language settings page
-    #[cfg(feature = "page-region")]
-    RegionLanguage,
-    /// Sound settings page
-    #[cfg(feature = "page-sound")]
-    Sound,
-    /// Startup applications settings page
-    StartupApps,
-    /// System & Accounts settings page
-    System,
-    /// Time & Language settings page
-    Time,
-    /// Touchpad settings page
-    #[cfg(feature = "page-input")]
-    Touchpad,
-    /// Users settings page
-    #[cfg(feature = "page-users")]
-    Users,
-    /// VPN settings page
-    #[cfg(feature = "page-networking")]
-    Vpn,
-    /// Wallpaper settings page
-    Wallpaper,
-    /// Window management settings page
-    #[cfg(feature = "page-window-management")]
-    WindowManagement,
-    /// Wired settings page
-    #[cfg(feature = "page-networking")]
-    Wired,
-    /// WiFi settings page
-    #[cfg(feature = "page-networking")]
-    Wireless,
-    /// Workspaces settings page
-    #[cfg(feature = "page-workspaces")]
-    Workspaces,
-}
-
-impl FromStr for PageCommands {
-    type Err = SpannedError;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        ron::de::from_str(s)
-    }
-}
-
-impl std::fmt::Display for PageCommands {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", ron::ser::to_string(self).unwrap())
-    }
-}
-
-impl CosmicFlags for Args {
-    type SubCommand = PageCommands;
-    type Args = Vec<String>;
-
-    fn action(&self) -> Option<&PageCommands> {
-        self.sub_command.as_ref()
-    }
-}
-
-/// # Errors
-///
-/// Returns error if iced fails to run the application.
-pub fn main() -> color_eyre::Result<()> {
-    color_eyre::install()?;
-    jxl_image_rs_integration::register_image_decoding_hook();
-
-    if std::env::var("RUST_SPANTRACE").is_err() {
-        unsafe { std::env::set_var("RUST_SPANTRACE", "0") };
-    }
-
-    init_logger();
-    init_localizer();
-
-    #[cfg(feature = "gettext")]
-    unsafe {
-        let _ = gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");
-    }
-
-    let args = Args::parse();
-
-    if let Some(PageCommands::Appearance { command: Some(cmd) }) = &args.sub_command {
-        return match cmd {
-            AppearanceCommands::Import { path } => {
-                pages::desktop::appearance::commands::import_theme(path)
-            }
-            AppearanceCommands::Export { path } => {
-                pages::desktop::appearance::commands::export_theme(path)
-            }
-        };
-    }
-
-    let settings = cosmic::app::Settings::default()
-        .size_limits(Limits::NONE.min_width(360.0).min_height(300.0));
-
-    #[cfg(feature = "single-instance")]
-    {
-        cosmic::app::run_single_instance::<app::SettingsApp>(settings, args)?;
-    }
-    #[cfg(not(feature = "single-instance"))]
-    {
-        cosmic::app::run::<app::SettingsApp>(settings, args)?;
-    }
-    Ok(())
-}
-
-fn init_localizer() {
-    let localizer = crate::localize::localizer();
-    let requested_languages = DesktopLanguageRequester::requested_languages();
-
-    if let Err(why) = localizer.select(&requested_languages) {
-        tracing::error!(%why, "error while loading fluent localizations");
-    }
-}
-
-fn init_logger() {
-    let log_format = tracing_subscriber::fmt::format()
-        .pretty()
-        .without_time()
-        .with_line_number(true)
-        .with_file(true)
-        .with_target(false)
-        .with_thread_names(true);
-
-    let log_layer = tracing_subscriber::fmt::Layer::default()
-        .with_writer(std::io::stderr)
-        .event_format(log_format);
-
-    tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::from_env("RUST_LOG"))
-        .with(log_layer)
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .format_timestamp_millis()
         .init();
-}
-
-#[macro_export]
-macro_rules! cache_dynamic_lazy {
-    ( $( $visible:vis static $variable:ident: $type:ty = $expression:expr; )+ ) => {
-        $(
-            #[static_init::dynamic(lazy)]
-            $visible static $variable: $type = $expression;
-        )+
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let request = match command::parse(&args) {
+        command::Command::Open(page) => page,
+        command::Command::ImportTheme(path) => return Ok(appearance::import_file(&path)?),
+        command::Command::ExportTheme(path) => return Ok(appearance::export_file(&path)?),
     };
+    if request
+        .as_deref()
+        .is_some_and(|name| page::named(name).is_none())
+    {
+        eprintln!("usage: cosmic-settings [page]\n\npages:");
+        for page in page::PAGES {
+            eprintln!("  {}", page.command());
+        }
+        std::process::exit(2);
+    }
+
+    let runtime = tokio::runtime::Runtime::new()?;
+    // A second `cosmic-settings` hands its page to the open window.
+    let activations = match runtime.block_on(single_instance(APP_ID, request.as_deref())) {
+        Ok(Instance::Forwarded) => return Ok(()),
+        Ok(Instance::Primary(connection, activations)) => Some((connection, activations)),
+        Err(error) => {
+            log::warn!("running without single instance: {error}");
+            None
+        }
+    };
+    let start = request
+        .as_deref()
+        .and_then(page::named)
+        .unwrap_or(page::PageId::Wallpaper);
+    let handle = runtime.handle().clone();
+
+    gpui_platform::application().run(move |cx: &mut App| {
+        CosmicTheme::set_mode(cosmic_gpui::Mode::System, cx);
+        CosmicTheme::follow_changes(cx);
+        let options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                None,
+                size(px(1024.0), px(768.0)),
+                cx,
+            ))),
+            window_min_size: Some(size(px(360.0), px(300.0))),
+            app_id: Some(APP_ID.into()),
+            titlebar: Some(TitlebarOptions {
+                title: Some(fl!("app").into()),
+                ..Default::default()
+            }),
+            window_decorations: Some(WindowDecorations::Client),
+            ..Default::default()
+        };
+        let opened = cx.open_window(options, move |_, cx| {
+            cx.new(|cx| shell::Shell::new(handle, start, cx))
+        });
+        cx.spawn(async move |cx| {
+            let window = match opened.await {
+                Ok(window) => window,
+                Err(error) => {
+                    log::error!("failed to open the window: {error:#}");
+                    cx.update(|cx| cx.quit());
+                    return;
+                }
+            };
+            // The connection holds the name for as long as it lives.
+            let Some((_connection, mut activations)) = activations else {
+                return;
+            };
+            while let Some(activation) = activations.next().await {
+                let page = match &activation {
+                    Activation::Action { action, .. } => page::named(action),
+                    Activation::Activate { .. } => None,
+                };
+                let shown = window.update(cx, |shell, window, cx| {
+                    if let Some(page) = page {
+                        shell.open(page, cx);
+                    }
+                    window.activate_window();
+                });
+                if shown.is_err() {
+                    return;
+                }
+            }
+        })
+        .detach();
+        cx.activate(true);
+    });
+    Ok(())
 }

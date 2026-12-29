@@ -1,127 +1,71 @@
-// Copyright 2023 System76 <info@system76.com>
-// SPDX-License-Identifier: GPL-3.0-only
+//! One module per settings page or family of pages.
 
-use cosmic_settings_page::Entity;
-
-#[cfg(feature = "page-accessibility")]
+pub mod about;
 pub mod accessibility;
-pub mod applications;
-#[cfg(feature = "page-bluetooth")]
+pub mod appearance;
 pub mod bluetooth;
-pub mod desktop;
-#[cfg(feature = "page-display")]
-pub mod display;
-#[cfg(feature = "page-input")]
+pub mod date_time;
+pub mod default_apps;
+pub mod displays;
 pub mod input;
-#[cfg(feature = "page-networking")]
-pub mod networking;
-#[cfg(feature = "page-power")]
+pub mod keyboard;
+pub mod legacy_apps;
+pub mod network;
+pub mod panel;
 pub mod power;
-#[cfg(feature = "page-sound")]
+pub mod region;
+pub mod shortcuts;
 pub mod sound;
-pub mod system;
-pub mod time;
+pub mod startup_apps;
+pub mod tablet;
+#[cfg(feature = "pop-os")]
+pub mod updates;
+pub mod users;
+pub mod wallpaper;
+pub mod windows;
+pub mod workspaces;
 
-pub type Element<'a> = cosmic::Element<'a, Message>;
+use cosmic_config::ConfigGet;
+use serde::de::DeserializeOwned;
 
-#[derive(Clone, Debug)]
-pub enum Message {
-    // Page-specific messages
-    #[cfg(feature = "page-accessibility")]
-    Accessibility(accessibility::Message),
-    #[cfg(feature = "page-accessibility")]
-    AccessibilityMagnifier(accessibility::magnifier::Message),
-    #[cfg(feature = "page-accessibility")]
-    AccessibilityOsk(accessibility::osk::Message),
-    #[cfg(feature = "page-input")]
-    AccessibilityShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-about")]
-    About(system::about::Message),
-    Appearance(desktop::appearance::Message),
-    AppearanceTheme(desktop::appearance::Message),
-    AppearancePreview(Option<cosmic::theme::Theme>),
-    Applications(applications::Message),
-    #[cfg(feature = "page-bluetooth")]
-    Bluetooth(bluetooth::Message),
-    #[cfg(feature = "page-input")]
-    CustomShortcuts(input::keyboard::shortcuts::custom::Message),
-    #[cfg(feature = "page-date")]
-    DateAndTime(time::date::Message),
-    #[cfg(feature = "page-default-apps")]
-    DefaultApps(applications::default_apps::Message),
-    Desktop(desktop::Message),
-    DesktopWallpaper(desktop::wallpaper::Message),
-    #[cfg(feature = "page-workspaces")]
-    DesktopWorkspaces(desktop::workspaces::Message),
-    #[cfg(feature = "page-display")]
-    Displays(display::Message),
-    #[cfg(feature = "wayland")]
-    Dock(desktop::dock::Message),
-    #[cfg(feature = "wayland")]
-    DockApplet(desktop::dock::applets::Message),
-    External {
-        id: String,
-        message: Vec<u8>,
-    },
-    #[cfg(feature = "page-input")]
-    Input(input::Message),
-    #[cfg(feature = "page-input")]
-    DrawingTablet(input::drawing_tablet::Message),
-    #[cfg(feature = "page-input")]
-    Keyboard(input::keyboard::Message),
-    #[cfg(feature = "page-input")]
-    KeyboardShortcuts(input::keyboard::shortcuts::Message),
-    #[cfg(feature = "page-legacy-applications")]
-    LegacyApplications(applications::legacy_applications::Message),
-    #[cfg(feature = "page-input")]
-    ManageWindowShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-input")]
-    MoveWindowShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-input")]
-    NavShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-networking")]
-    Networking(networking::Message),
-    Page(Entity),
-    #[cfg(feature = "wayland")]
-    Panel(desktop::panel::Message),
-    #[cfg(feature = "wayland")]
-    PanelApplet(desktop::panel::applets_inner::Message),
-    #[cfg(feature = "page-power")]
-    Power(power::Message),
-    #[cfg(feature = "page-region")]
-    Region(time::region::Message),
-    #[cfg(feature = "page-sound")]
-    Sound(sound::Message),
-    #[cfg(feature = "page-sound")]
-    SoundApplications(sound::applications::Message),
-    #[cfg(feature = "page-sound")]
-    SoundDeviceProfiles(sound::device_profiles::Message),
-    StartupApps(applications::startup_apps::Message),
-    #[cfg(feature = "pop-os")]
-    Updates(system::os_updates::Message),
-    #[cfg(feature = "page-users")]
-    User(system::users::Message),
-    #[cfg(feature = "page-input")]
-    SystemShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-input")]
-    TilingShortcuts(input::keyboard::shortcuts::ShortcutMessage),
-    #[cfg(feature = "page-networking")]
-    Vpn(networking::vpn::Message),
-    #[cfg(feature = "page-networking")]
-    WiFi(networking::wifi::Message),
-    #[cfg(feature = "page-window-management")]
-    WindowManagement(desktop::window_management::Message),
-    #[cfg(feature = "page-networking")]
-    Wired(networking::wired::Message),
-    #[cfg(feature = "page-workspaces")]
-    Workspaces(desktop::workspaces::Message),
+use crate::page::PageId;
 
-    // Common page functionality
-    CloseContextDrawer,
+/// Sent by a page that links to another one.
+pub struct Open(pub PageId);
+
+/// Version 1 of a component's settings, or `None` with the reason logged.
+pub fn config(name: &str) -> Option<cosmic_config::Config> {
+    cosmic_config::Config::new(name, 1)
+        .inspect_err(|error| tracing::error!(%error, name, "failed to open settings"))
+        .ok()
 }
 
-impl From<Message> for crate::Message {
-    fn from(message: Message) -> Self {
-        crate::Message::PageMessage(message)
+/// The stored value of `key`, or `default` while nothing has been stored.
+pub fn read<T: DeserializeOwned>(
+    config: Option<&cosmic_config::Config>,
+    key: &str,
+    default: T,
+) -> T {
+    config
+        .and_then(|config| {
+            config
+                .get(key)
+                .inspect_err(|error| {
+                    if error.is_err() {
+                        tracing::error!(%error, key, "failed to read a setting");
+                    }
+                })
+                .ok()
+        })
+        .unwrap_or(default)
+}
+
+/// Stores `value`, logging the reason if it can't be.
+pub fn write<T: serde::Serialize>(config: Option<&cosmic_config::Config>, key: &str, value: T) {
+    use cosmic_config::ConfigSet;
+    if let Some(config) = config
+        && let Err(error) = config.set(key, value)
+    {
+        tracing::error!(%error, key, "failed to save a setting");
     }
 }
